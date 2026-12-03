@@ -1,0 +1,100 @@
+name: Build stock dashboard from Mongo
+
+# The daily Claude runs (evening prep and morning brief) write to the Mongo
+# database stock_agent and stop there; they never need git access. This workflow:
+#   1. runs the paper-trading engine (tools/stocks/sim_engine.py): fetches daily
+#      bars, fills the paper orders and setups, marks every book to the close;
+#   2. rebuilds the public page stocks/index.html (tools/stocks/build_from_mongo.py);
+#   3. publishes it to gh-pages/stocks/ and mirrors it to public/stocks/ on main,
+#      only when the page content changed.
+# PAPER ONLY: nothing here talks to a broker.
+#
+# Needs the repo secret MONGODB_URI (the same one the betting dashboard uses).
+# Times are UTC. GitHub delays or drops some scheduled runs, so each window has
+# more than one try; a try with nothing new exits without a commit.
+on:
+  schedule:
+    - cron: "10,30,50 13 * * 1-5"   # after the morning brief (it starts ~7:40am ET)
+    - cron: "20 14 * * 1-5"         # late try before the open
+    - cron: "45 21 * * 1-5"         # after the close (EST) / 5:45pm EDT
+    - cron: "15 23 * * 1-5"         # second post-close try
+    - cron: "35 0 * * 2-6"          # after the evening prep run (~6:47pm ET)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/stocks/**"
+      - ".github/workflows/build-stocks.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-stocks
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Skip cleanly if the Mongo secret is not configured
+        id: guard
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          if [ -z "$MONGODB_URI" ]; then
+            echo "::warning::MONGODB_URI secret not set"
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.go == 'true'
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        if: steps.guard.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        if: steps.guard.outputs.go == 'true'
+        run: pip install -q -r tools/stocks/requirements.txt
+
+      - name: Run the paper-trading engine
+        if: steps.guard.outputs.go == 'true'
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: python3 tools/stocks/sim_engine.py
+
+      - name: Check out gh-pages alongside
+        if: steps.guard.outputs.go == 'true'
+        run: |
+          git fetch -q origin gh-pages:gh-pages
+          git worktree add -q ../ghpages gh-pages
+
+      - name: Build and publish if changed
+        if: steps.guard.outputs.go == 'true'
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          out=$(python3 tools/stocks/build_from_mongo.py --out /tmp/stocks/index.html --existing ../ghpages/stocks/index.html)
+          echo "$out"
+          [ "$(printf '%s\n' "$out" | tail -n1)" = "unchanged" ] && exit 0
+          stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          mkdir -p ../ghpages/stocks
+          cp /tmp/stocks/index.html ../ghpages/stocks/index.html
+          (cd ../ghpages && git add stocks/index.html && git commit -qm "stocks: dashboard rebuilt from Mongo ($stamp)" \
+            && for i in 1 2 3; do git pull -q --rebase origin gh-pages && git push -q origin gh-pages && break; sleep 5; done)
+          mkdir -p public/stocks
+          cp /tmp/stocks/index.html public/stocks/index.html
+          git add public/stocks/index.html
+          git commit -qm "stocks: mirror dashboard into public/stocks ($stamp)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+          echo "published $stamp"

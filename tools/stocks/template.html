@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!--__STOCK_META__-->
+<title>Kubaman Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070b10; --bg2:#0b1118; --panel:#0f161f; --panel2:#131c27; --line:#1c2733; --line2:#263443;
+  --text:#e8eef5; --muted:#8b98a8; --dim:#5d6b7b;
+  --green:#19e68c; --greenbg:rgba(25,230,140,.12);
+  --red:#f25f5c; --redbg:rgba(242,95,92,.13); --yellow:#facc15; --yellowbg:rgba(250,204,21,.12);
+  --blue:#60a5fa; --bluebg:rgba(96,165,250,.13); --gold:#f5b518; --orange:#ff6a3d; --radius:14px;
+  --s-sim:#338ced; --s-hold:#e76624; --s-voo:#00a888;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:700}
+h3{font-size:14px;font-weight:700}
+p{margin:0}
+ul{margin:0;padding-left:18px}
+li{margin:3px 0}
+.pos{color:var(--green)} .neg{color:var(--red)} .mut{color:var(--muted)} .dim{color:var(--dim)}
+.mono{font-family:var(--mono)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:linear-gradient(180deg,#0a1017,#070b10);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#7cc0ff,#2f6fd6);color:#04101f;font-weight:800;font-size:18px;box-shadow:0 0 22px rgba(96,165,250,.3)}
+.brand-name{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand-sub{font:500 10.5px var(--mono);color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#c5d0dc;font-weight:500;text-align:left}
+.nav button:hover{background:var(--panel)}
+.nav button.on{background:var(--bluebg);color:var(--blue)}
+.nav .n{margin-left:auto;font:600 10.5px var(--mono);color:var(--dim)}
+.side-foot{margin-top:auto;font-size:11.5px;color:var(--dim);line-height:1.45;padding:0 6px}
+
+/* main */
+.main{min-width:0;padding:22px 26px 60px;max-width:1240px}
+.topbar{display:none}
+.tab{display:none;flex-direction:column;gap:14px}
+.tab.on{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.card>h2{margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card>h2 .sub{font-weight:500;color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.kicker{font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:22px;font-weight:800;line-height:1.25;margin:8px 0 10px}
+.take li{margin:6px 0;color:#d7e0ea}
+.meta{font-size:12px;color:var(--dim);margin-top:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:#c9d4df;white-space:nowrap}
+.badge.good{background:var(--greenbg);border-color:transparent;color:var(--green)}
+.badge.bad{background:var(--redbg);border-color:transparent;color:var(--red)}
+.badge.warn{background:var(--yellowbg);border-color:transparent;color:var(--yellow)}
+.badge.info{background:var(--bluebg);border-color:transparent;color:var(--blue)}
+.badge .ic{font-size:10px}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font:inherit;font-size:13px}
+.btn{border:1px solid var(--line2);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:600;color:#c9d4df;background:var(--panel2)}
+.btn:hover{border-color:#3a4b5e}
+
+/* suggestions */
+.sugg{display:flex;flex-direction:column;gap:10px}
+.sg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg2)}
+.act{grid-row:span 2;align-self:start;min-width:58px;text-align:center;border-radius:8px;padding:4px 8px;font:700 11.5px var(--mono);text-transform:uppercase;background:var(--panel2);color:#c9d4df}
+.act.buy,.act.add,.act.long{background:var(--greenbg);color:var(--green)}
+.act.sell,.act.trim,.act.short{background:var(--redbg);color:var(--red)}
+.act.watch,.act.hold{background:var(--bluebg);color:var(--blue)}
+.sg .t{font-weight:700}
+.sg .r{color:#c5d0dc;font-size:13px}
+.sg .s{grid-column:2;font-size:12px;color:var(--muted)}
+
+/* snapshot */
+.snap{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.snap .it{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.snap .k{font-size:11.5px;color:var(--muted)}
+.snap .v{font:700 15px var(--mono)}
+.snap .c{font:600 11.5px var(--mono)}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left;white-space:normal}
+tr:last-child td{border-bottom:0}
+td .note{display:block;font-size:12px;color:var(--muted);white-space:normal;margin-top:2px;max-width:360px}
+.num{font-family:var(--mono);font-size:12.5px}
+.tk{font-weight:700}
+
+/* lists */
+.list{display:flex;flex-direction:column}
+.li{padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .h{font-weight:600}
+.li .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.when{font:600 11.5px var(--mono);color:var(--blue)}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"›";color:var(--dim);font-size:16px;transition:transform .15s;display:inline-block;width:10px}
+details[open]>summary::before{transform:rotate(90deg)}
+.src{font-size:12px;margin-top:6px}
+.src a{margin-right:10px;display:inline-block}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.tile .v{font:800 22px var(--mono);margin-top:2px}
+.tile .x{font-size:12px;color:var(--muted)}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.verdict{font-size:16px;font-weight:600;line-height:1.4}
+
+/* chart */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#c9d4df;margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .base{stroke:var(--line2);stroke-width:1}
+.chart text{fill:var(--muted);font:500 11px var(--mono)}
+.chart .lbl{fill:var(--text);font:600 11.5px Inter,sans-serif}
+.chart .xh{stroke:var(--dim);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none;z-index:3}
+.tip .d{color:var(--muted);margin-bottom:4px;font-weight:600}
+.tip .r{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.tip .r span:first-child{display:inline-flex;align-items:center;gap:6px}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.callout{background:var(--bg2);border:1px dashed var(--line2);border-radius:11px;padding:10px 12px;font-size:13px;color:#c5d0dc}
+.foot{font-size:12px;color:var(--dim);text-align:center;margin-top:8px}
+
+@media (max-width:1180px){ .tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .main{padding:0 12px 48px}
+  .topbar{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;background:rgba(7,11,16,.94);backdrop-filter:blur(8px);padding:12px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .topbar .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .topbar .tabs::-webkit-scrollbar{display:none}
+  .topbar .tabs button{flex:none;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#c9d4df}
+  .topbar .tabs button.on{background:var(--blue);border-color:var(--blue);color:#04101f}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .hero h1{font-size:19px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tiles.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile .v{font-size:19px}
+  .hide-s{display:none}
+  td,th{padding:7px 5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><div><div class="brand-name">Kubaman Desk</div><div class="brand-sub">stocks · paper sim</div></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sidefoot"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="row"><div class="logo" style="width:28px;height:28px;font-size:15px">K</div><b>Kubaman Desk</b><span class="spacer"></span><span class="dim" id="topupd" style="font-size:12px"></span></div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <section class="tab" id="tab-today"></section>
+    <section class="tab" id="tab-sim"></section>
+    <section class="tab" id="tab-setups"></section>
+    <section class="tab" id="tab-research"></section>
+    <section class="tab" id="tab-archive"></section>
+    <section class="tab" id="tab-about"></section>
+    <div class="foot">Paper simulation only: no real orders are ever placed. Not financial advice.</div>
+  </main>
+</div>
+<script>
+"use strict";
+var DATA = /*__STOCK_DATA__*/null;
+(function () {
+  var D = DATA || {};
+  var SIM = D.sim || null;
+  var BRIEFS = D.briefs || [];
+  var SERIES = [
+    { k: "sim", name: "Sim", long: "Follows the final calls", color: "#338ced" },
+    { k: "hold", name: "Hold", long: "Your mix, no changes", color: "#e76624" },
+    { k: "voo", name: "VOO", long: "All in the S&P 500", color: "#00a888" }
+  ];
+  var TABS = [
+    { id: "today", label: "Today" }, { id: "sim", label: "Simulation" }, { id: "setups", label: "Setups" },
+    { id: "research", label: "Research" }, { id: "archive", label: "Archive" }, { id: "about", label: "About" }
+  ];
+  var state = { tab: "today", brief: 0, table: false };
+
+  // ---------- helpers
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function isNum(x) { return typeof x === "number" && isFinite(x); }
+  function pct(x, nd) {
+    if (!isNum(x)) return "–";
+    var v = x.toFixed(nd == null ? 2 : nd);
+    return (x > 0 ? "+" : x < 0 ? "−" : "") + v.replace("-", "") + "%";
+  }
+  function sgn(x) { return !isNum(x) ? "" : x > 0 ? "pos" : x < 0 ? "neg" : ""; }
+  function pctc(x, nd) { return '<span class="num ' + sgn(x) + '">' + pct(x, nd) + "</span>"; }
+  function money(x) {
+    if (!isNum(x)) return "–";
+    return x >= 1000 ? x.toLocaleString("en-US", { maximumFractionDigits: 2 }) : x.toFixed(2);
+  }
+  function rr(x) { return isNum(x) ? (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2) + "R" : "–"; }
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function dparts(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || "");
+    if (!m) return null;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  }
+  function fdate(s, withDow) {
+    var d = dparts(s);
+    if (!d) return esc(s || "");
+    return (withDow ? DOW[d.getUTCDay()] + ", " : "") + MON[d.getUTCMonth()] + " " + d.getUTCDate();
+  }
+  function ago(iso) {
+    var t = Date.parse(iso || "");
+    if (!isFinite(t)) return "";
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    var h = Math.round(m / 60);
+    if (h < 36) return h + " h ago";
+    return Math.round(h / 24) + " days ago";
+  }
+  function etTime(iso) {
+    var t = Date.parse(iso || "");
+    if (!isFinite(t)) return "";
+    try {
+      return new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+    } catch (e) { return new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+  }
+  function link(url, text) {
+    if (!url || !/^https:\/\//.test(url)) return esc(text || "");
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener nofollow noreferrer">' + esc(text || url) + "</a>";
+  }
+  function srcs(list) {
+    if (!list || !list.length) return "";
+    return '<div class="src dim">Sources: ' + list.map(function (s) { return link(s.url, s.title || "link"); }).join(" ") + "</div>";
+  }
+  function badgeTone(t) {
+    var s = String(t || "").toLowerCase();
+    if (/risk-on|bull|strong|positive|up/.test(s)) return "good";
+    if (/risk-off|bear|weak|negative|down|sell/.test(s)) return "bad";
+    if (/mixed|cautious|choppy|neutral/.test(s)) return "warn";
+    return "info";
+  }
+  function thesisBadge(t) {
+    var s = String(t || "").toLowerCase();
+    var cls = /intact|strong|on track/.test(s) ? "good" : /broken|challenged|weak/.test(s) ? "bad" : /watch/.test(s) ? "warn" : "info";
+    var ic = cls === "good" ? "●" : cls === "bad" ? "▲" : cls === "warn" ? "◆" : "■";
+    return t ? '<span class="badge ' + cls + '"><span class="ic">' + ic + "</span>" + esc(t) + "</span>" : "";
+  }
+  var STATUS = {
+    pending: ["Waiting for entry", "info"], open: ["Open", "warn"], win: ["Win", "good"], loss: ["Loss", "bad"],
+    scratch: ["Scratch", "info"], not_triggered: ["Not triggered", ""], void: ["Void", ""],
+    filled: ["Filled", "good"], rejected: ["Not taken", "bad"], expired: ["Expired", ""],
+    added: ["Added", "good"], trimmed: ["Trimmed", "bad"], "new": ["New", "info"], sold: ["Sold", "bad"], unchanged: ["Same as yours", ""]
+  };
+  function statusBadge(s) {
+    var v = STATUS[s] || [s || "", ""];
+    return v[0] ? '<span class="badge ' + v[1] + '">' + esc(v[0]) + "</span>" : "";
+  }
+  function bySimOrder(id) {
+    if (!SIM || !id) return null;
+    for (var i = 0; i < (SIM.orders || []).length; i++) if (SIM.orders[i]._id === id) return SIM.orders[i];
+    return null;
+  }
+  function bySetup(id) {
+    for (var i = 0; i < (D.setups || []).length; i++) if (D.setups[i]._id === id) return D.setups[i];
+    return null;
+  }
+
+  // ---------- nav
+  function nav() {
+    var counts = { setups: (D.setups || []).filter(function (s) { return s.status === "open" || s.status === "pending"; }).length, archive: BRIEFS.length };
+    document.getElementById("nav").innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t.id + '" class="' + (state.tab === t.id ? "on" : "") + '">' + esc(t.label) + (counts[t.id] ? '<span class="n">' + counts[t.id] + "</span>" : "") + "</button>";
+    }).join("");
+    document.getElementById("tabs").innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t.id + '" class="' + (state.tab === t.id ? "on" : "") + '">' + esc(t.label) + "</button>";
+    }).join("");
+    TABS.forEach(function (t) { document.getElementById("tab-" + t.id).classList.toggle("on", state.tab === t.id); });
+  }
+  function go(tab) {
+    state.tab = tab;
+    nav();
+    if (tab === "sim") drawChart();
+    try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tab]");
+    if (b) { go(b.getAttribute("data-tab")); return; }
+    var a = e.target.closest("[data-brief]");
+    if (a) { state.brief = +a.getAttribute("data-brief"); renderToday(); go("today"); return; }
+    var t = e.target.closest("[data-toggle-table]");
+    if (t) { state.table = !state.table; renderSim(); drawChart(); }
+  });
+
+  // ---------- today
+  function suggestionsHtml(b) {
+    var list = b.suggestions || [];
+    if (!list.length) return '<p class="empty">No suggestions in this brief. Doing nothing is a valid call.</p>';
+    return '<div class="sugg">' + list.map(function (s) {
+      var a = String(s.action || "").toLowerCase();
+      var simLine = "";
+      var o = bySimOrder(s.sim_order_id);
+      if (o) {
+        if (o.status === "filled") simLine = "Sim: filled at the open on " + fdate(o.fill_date) + (isNum(o.filled_pct_of_book) ? " (" + o.filled_pct_of_book.toFixed(1) + "% of the sim)" : "");
+        else if (o.status === "pending") simLine = "Sim: fills at the next open";
+        else simLine = "Sim: " + (STATUS[o.status] ? STATUS[o.status][0].toLowerCase() : o.status) + (o.note ? ". " + o.note : "");
+      }
+      var st = s.setup_id && bySetup(s.setup_id);
+      if (st) simLine = "Setup " + (STATUS[st.status] ? STATUS[st.status][0].toLowerCase() : st.status) + (isNum(st.result_r) ? " (" + rr(st.result_r) + ")" : "") + (st.sim ? ", traded in the sim" : ", graded only");
+      return '<div class="sg"><span class="act ' + esc(a) + '">' + esc(s.action || "") + '</span>' +
+        '<div><span class="t">' + esc(s.ticker || "") + "</span> " + '<span class="dim" style="font-size:12px">' + (s.type === "short_term" ? "Short-term" : s.type === "long_term" ? "Long-term" : esc(s.type || "")) + (s.confidence ? " · " + esc(s.confidence) + " confidence" : "") + "</span></div>" +
+        '<div class="r">' + esc(s.reason || "") + "</div>" +
+        (simLine ? '<div class="s">' + esc(simLine) + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
+  function viewsHtml(b) {
+    return '<div class="grid3">' + (b.views || []).map(function (v) {
+      var lens = lensOf(v.book);
+      return '<div class="sg" style="display:block"><div class="row"><b>' + esc(v.name || v.book) + "</b>" + (v.stance ? '<span class="badge">' + esc(v.stance) + "</span>" : "") + '<span class="spacer"></span>' + (lens && isNum(lens.ret_pct) && SIM && SIM.sessions ? '<span class="dim" style="font-size:12px">book ' + pct(lens.ret_pct) + "</span>" : "") + "</div>" +
+        (v.summary ? '<p class="r" style="margin-top:6px">' + esc(v.summary) + "</p>" : "") +
+        ((v.suggestions || []).length ? '<ul style="margin-top:6px;font-size:13px">' + v.suggestions.map(function (x) { return "<li><b>" + esc(String(x.action || "").toUpperCase() + " " + (x.ticker || "")) + "</b> " + esc(x.reason || "") + "</li>"; }).join("") + "</ul>" : '<p class="dim" style="font-size:12.5px;margin-top:6px">No moves.</p>') + "</div>";
+    }).join("") + "</div>";
+  }
+  function lensOf(k) {
+    if (!SIM || !k) return null;
+    for (var i = 0; i < (SIM.lenses || []).length; i++) if (SIM.lenses[i].key === k) return SIM.lenses[i];
+    return null;
+  }
+  function snapshotHtml(b) {
+    var s = b.snapshot || [];
+    if (!s.length) return '<p class="empty">No market snapshot in this brief.</p>';
+    return '<div class="snap">' + s.map(function (x) {
+      return '<div class="it"><div class="k">' + esc(x.name) + '</div><div class="v">' + esc(x.value || "–") + "</div>" +
+        (isNum(x.change_pct) ? '<div class="c ' + sgn(x.change_pct) + '">' + pct(x.change_pct) + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
+  function holdingsHtml(b) {
+    var h = b.holdings || [];
+    if (!h.length) return '<p class="empty">No holdings table in this brief.</p>';
+    var hasPre = h.some(function (x) { return isNum(x.premarket_pct); });
+    return '<div class="tw"><table><thead><tr><th scope="col">Ticker</th><th scope="col">Price</th>' +
+      (hasPre ? '<th scope="col">Pre-mkt</th>' : "") + '<th scope="col">Day</th><th scope="col" class="hide-s">5D</th><th scope="col">1M</th><th scope="col">YTD</th><th scope="col" class="hide-s">vs 50d</th><th scope="col" class="hide-s">vs 200d</th><th scope="col" class="l">Thesis</th></tr></thead><tbody>' +
+      h.map(function (x) {
+        var notes = [x.thesis_reason, x.news, x.next_earnings ? "Earnings: " + x.next_earnings : "", x.dividend].filter(Boolean).map(esc).join(" · ");
+        return "<tr><td><span class=\"tk\">" + esc(x.ticker) + "</span>" + (isNum(x.range52_pos_pct) ? '<span class="note">' + x.range52_pos_pct + "% of 52-week range</span>" : "") + "</td>" +
+          '<td class="num">' + money(x.price) + "</td>" + (hasPre ? "<td>" + pctc(x.premarket_pct) + "</td>" : "") +
+          "<td>" + pctc(x.day_pct) + '</td><td class="hide-s">' + pctc(x.r5d_pct) + "</td><td>" + pctc(x.r1m_pct) + "</td><td>" + pctc(x.ytd_pct) +
+          '</td><td class="hide-s">' + pctc(x.vs50_pct, 1) + '</td><td class="hide-s">' + pctc(x.vs200_pct, 1) + "</td>" +
+          '<td class="l">' + thesisBadge(x.thesis) + (notes ? '<span class="note">' + notes + "</span>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function catalystsHtml(b) {
+    var c = b.catalysts || [];
+    if (!c.length) return '<p class="empty">No dated catalysts listed.</p>';
+    return '<div class="list">' + c.map(function (x) {
+      return '<div class="li"><div class="h"><span class="when">' + esc(x.time || "") + "</span> " + esc(x.event || "") + "</div>" + (x.why ? '<div class="d">' + esc(x.why) + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
+  function newsHtml(b) {
+    var n = b.news || [];
+    if (!n.length) return '<p class="empty">No news items in this brief.</p>';
+    return '<div class="list">' + n.map(function (x) {
+      return '<div class="li"><div class="h">' + (x.ticker ? '<span class="badge info">' + esc(x.ticker) + "</span> " : "") + link(x.url, x.headline || "") + "</div>" +
+        '<div class="d">' + esc(x.summary || "") + (x.source ? ' <span class="dim">· ' + esc(x.source) + (x.published ? ", " + esc(x.published) : "") + "</span>" : "") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function deepHtml(b) {
+    var d = b.deep_dive;
+    if (!d || !(d.summary || (d.points || []).length)) return d && d.ticker ? '<p class="empty">Deep dive on ' + esc(d.ticker) + " (details not saved for this day).</p>" : '<p class="empty">No deep dive in this brief.</p>';
+    var h = '<div class="row"><b>' + esc(d.title || d.ticker) + "</b>" + (d.verdict ? thesisBadge(d.verdict) : "") + "</div>";
+    if (d.summary) h += '<p style="margin-top:6px">' + esc(d.summary) + "</p>";
+    if ((d.points || []).length) h += '<ul style="margin-top:8px">' + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+    if ((d.metrics || []).length) h += '<div class="snap" style="margin-top:10px">' + d.metrics.map(function (m) { return '<div class="it"><div class="k">' + esc(m.name) + '</div><div class="v" style="font-size:13.5px">' + esc(m.value) + "</div>" + (m.note ? '<div class="c dim">' + esc(m.note) + "</div>" : "") + "</div>"; }).join("") + "</div>";
+    if ((d.bull || []).length || (d.bear || []).length) {
+      h += '<div class="grid2" style="margin-top:10px;gap:10px"><div><div class="kicker pos">Bull case</div><ul>' + (d.bull || []).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") +
+        '</ul></div><div><div class="kicker neg">Bear case</div><ul>' + (d.bear || []).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div></div>";
+    }
+    if (d.what_changes) h += '<p class="mut" style="margin-top:8px;font-size:13px">What would change the view: ' + esc(d.what_changes) + "</p>";
+    return h + srcs(d.sources);
+  }
+  function ideaHtml(b) {
+    var i = b.idea;
+    if (!i || !(i.summary || (i.why || []).length)) return i && i.ticker ? '<p class="empty">Idea to study: ' + esc(i.name || i.ticker) + " (" + esc(i.ticker) + ").</p>" : '<p class="empty">No new idea in this brief.</p>';
+    var h = '<div class="row"><b>' + esc(i.name || i.ticker) + '</b><span class="badge info">' + esc(i.ticker || "") + "</span>" + (i.verdict ? '<span class="badge">' + esc(i.verdict) + "</span>" : "") + "</div>";
+    if (i.summary) h += '<p style="margin-top:6px">' + esc(i.summary) + "</p>";
+    if ((i.why || []).length) h += '<div class="kicker pos" style="margin-top:8px">Why</div><ul>' + i.why.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+    if ((i.risks || []).length) h += '<div class="kicker neg" style="margin-top:8px">Risks</div><ul>' + i.risks.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+    if (i.overlap) h += '<p class="mut" style="margin-top:8px;font-size:13px">Overlap with what you own: ' + esc(i.overlap) + "</p>";
+    if (i.next_research) h += '<p class="mut" style="margin-top:4px;font-size:13px">Next to check: ' + esc(i.next_research) + "</p>";
+    return h;
+  }
+  function simGlance() {
+    if (!SIM || !SIM.metrics || !SIM.metrics.sim) return "";
+    var m = SIM.metrics;
+    if (!SIM.sessions) return '<div class="callout">Simulation: started at the ' + fdate(SIM.start_date) + ' close with your current mix. First result after the next close. <button class="btn" data-tab="sim">Open</button></div>';
+    return '<div class="callout row"><span>Simulation after ' + SIM.sessions + " session" + (SIM.sessions === 1 ? "" : "s") + ": following the suggestions " + pctc(m.sim.ret_pct) + ", doing nothing " + pctc(m.hold && m.hold.ret_pct) + ", VOO " + pctc(m.voo && m.voo.ret_pct) + '.</span><span class="spacer"></span><button class="btn" data-tab="sim">Details</button></div>';
+  }
+  function renderToday() {
+    var el = document.getElementById("tab-today");
+    if (!BRIEFS.length) { el.innerHTML = '<div class="card hero"><h1>No brief yet</h1><p class="mut">The first daily brief lands here after the morning run.</p></div>' + simGlance(); return; }
+    var b = BRIEFS[state.brief] || BRIEFS[0];
+    var upd = b.updated_at || b.created_at;
+    var head = b.headline || (b.takeaways || [])[0] || "Daily brief";
+    var takes = (b.takeaways || []).filter(function (t) { return t !== head; });
+    var opts = BRIEFS.map(function (x, i) { return '<option value="' + i + '"' + (i === state.brief ? " selected" : "") + ">" + fdate(x.date, true) + "</option>"; }).join("");
+    var h = '<div class="card hero"><div class="row"><span class="kicker">Daily brief</span>' + (b.market_tone ? '<span class="badge ' + badgeTone(b.market_tone) + '">' + esc(b.market_tone) + "</span>" : "") +
+      (b.backfilled ? '<span class="badge">From the old email</span>' : "") + '<span class="spacer"></span><select id="briefsel" aria-label="Choose a day">' + opts + "</select></div>" +
+      "<h1>" + esc(head) + "</h1>" + (takes.length ? '<ul class="take">' + takes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+      '<div class="meta">' + fdate(b.date, true) + (b.holdings_price_label ? " · prices: " + esc(b.holdings_price_label) : "") + (upd ? " · updated " + esc(etTime(upd)) : "") + "</div></div>";
+    if (state.brief === 0) h += simGlance();
+    var judge = b.judge && b.judge.summary ? '<p style="margin-bottom:10px;color:#d7e0ea">' + esc(b.judge.summary) + (b.judge.why ? ' <span class="mut">' + esc(b.judge.why) + "</span>" : "") + "</p>" : "";
+    h += '<div class="grid2"><div class="card"><h2>The call <span class="sub">paper only</span></h2>' + judge + suggestionsHtml(b) + '</div><div class="card"><h2>Market</h2>' + snapshotHtml(b) + "</div></div>";
+    if ((b.views || []).length) h += '<div class="card"><h2>Three views <span class="sub">each one runs its own paper book</span></h2>' + viewsHtml(b) + "</div>";
+    h += '<div class="card"><h2>Your holdings</h2>' + holdingsHtml(b) + "</div>";
+    h += '<div class="grid2"><div class="card"><h2>Coming up</h2>' + catalystsHtml(b) + '</div><div class="card"><h2>News</h2>' + newsHtml(b) + "</div></div>";
+    h += '<div class="grid2"><div class="card"><h2>Deep dive</h2>' + deepHtml(b) + '</div><div class="card"><h2>Idea to study</h2>' + ideaHtml(b) + "</div></div>";
+    if ((b.risk || []).length || (b.sources || []).length || (b.errors || []).length) {
+      h += '<div class="card"><h2>Risks and sources</h2>' + ((b.risk || []).length ? "<ul>" + b.risk.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "") +
+        srcs(b.sources) + ((b.errors || []).length ? '<p class="dim" style="font-size:12px;margin-top:6px">Gaps in this run: ' + b.errors.map(esc).join("; ") + "</p>" : "") + "</div>";
+    }
+    el.innerHTML = h;
+    var sel = document.getElementById("briefsel");
+    if (sel) sel.addEventListener("change", function () { state.brief = +sel.value; renderToday(); });
+  }
+
+  // ---------- simulation
+  function renderSim() {
+    var el = document.getElementById("tab-sim");
+    if (!SIM) { el.innerHTML = '<div class="card"><h2>Simulation</h2><p class="empty">The simulation has not started yet.</p></div>'; return; }
+    var m = SIM.metrics || {};
+    var verdict;
+    if (!SIM.sessions) verdict = "Started at the " + fdate(SIM.start_date) + " close with your current mix. The first result shows after the next trading day closes.";
+    else {
+      var e = SIM.edge_vs_hold_pts;
+      verdict = "After " + SIM.sessions + " session" + (SIM.sessions === 1 ? "" : "s") + ", following the suggestions is " +
+        (isNum(e) ? (Math.abs(e) < 0.05 ? "level with" : (e > 0 ? Math.abs(e).toFixed(2) + " points ahead of" : Math.abs(e).toFixed(2) + " points behind")) : "compared with") + " doing nothing" +
+        (isNum(SIM.edge_vs_voo_pts) ? ", and " + (Math.abs(SIM.edge_vs_voo_pts) < 0.05 ? "level with" : (SIM.edge_vs_voo_pts > 0 ? Math.abs(SIM.edge_vs_voo_pts).toFixed(2) + " points ahead of" : Math.abs(SIM.edge_vs_voo_pts).toFixed(2) + " points behind")) + " VOO." : ".");
+    }
+    var tiles = SERIES.map(function (s) {
+      var x = m[s.k] || {};
+      return '<div class="tile"><div class="k"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + ' <span class="dim">· ' + esc(s.long) + '</span></div><div class="v ' + sgn(x.ret_pct) + '">' + pct(x.ret_pct) + '</div><div class="x">Index ' + (isNum(x.index) ? x.index.toFixed(2) : "100.00") + (isNum(x.day_pct) ? " · last day " + pct(x.day_pct) : "") + (isNum(x.max_dd_pct) && x.max_dd_pct < 0 ? " · worst drop " + pct(x.max_dd_pct) : "") + "</div></div>";
+    }).join("");
+    var h = '<div class="card hero"><span class="kicker">Is it working?</span><p class="verdict" style="margin:8px 0 12px">' + esc(verdict) + '</p><div class="tiles">' + tiles + "</div>" +
+      '<div class="meta">All paper books start at 100 on ' + fdate(SIM.start_date, true) + (SIM.last_date ? " · marked to the " + fdate(SIM.last_date) + " close" : "") + "</div></div>";
+    h += '<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Growth of 100</h2><span class="spacer"></span><button class="btn" data-toggle-table="1">' + (state.table ? "Show chart" : "Show table") + "</button></div>";
+    if (state.table) {
+      h += '<div class="tw"><table><thead><tr><th scope="col">Date</th>' + SERIES.map(function (s) { return '<th scope="col">' + esc(s.name) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        (SIM.series || []).slice().reverse().map(function (r) { return "<tr><td>" + fdate(r.date, true) + "</td>" + SERIES.map(function (s) { return '<td class="num">' + (isNum(r[s.k]) ? r[s.k].toFixed(2) : "–") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    } else {
+      h += '<div class="legend">' + SERIES.map(function (s) { return '<span><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + ' <span class="dim">' + esc(s.long) + "</span></span>"; }).join("") + '</div><div class="chart" id="chart"></div>';
+    }
+    h += "</div>";
+    var lenses = SIM.lenses || [];
+    if (lenses.length) {
+      var rows = [{ key: "sim", name: "Sim", desc: "The judge's final calls" }].concat(lenses).concat([{ key: "hold", name: "Hold", desc: "Your mix, no changes" }, { key: "voo", name: "VOO", desc: "All in the S&P 500" }]).map(function (r) {
+        var mm = m[r.key] || {};
+        return { key: r.key, name: r.name, desc: r.desc, ret: mm.ret_pct, dd: mm.max_dd_pct, edge: isNum(mm.index) && m.hold ? mm.index - m.hold.index : null,
+          moves: (SIM.trades || []).filter(function (t) { return (t.book || "sim") === r.key && (t.side === "buy" || t.side === "sell"); }).length };
+      });
+      if (SIM.sessions) rows.sort(function (a, b) { return (isNum(b.ret) ? b.ret : -1e9) - (isNum(a.ret) ? a.ret : -1e9); });
+      h += '<div class="card"><h2>Which strategy is working? <span class="sub">every book starts at 100</span></h2><div class="tw"><table><thead><tr><th scope="col">Book</th><th scope="col">Return</th><th scope="col" class="hide-s">Worst drop</th><th scope="col">vs doing nothing</th><th scope="col">Moves</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td><span class="tk">' + esc(r.name) + '</span><span class="note">' + esc(r.desc || "") + "</span></td><td>" + pctc(r.ret) + '</td><td class="hide-s">' + (isNum(r.dd) && r.dd < 0 ? pctc(r.dd) : '<span class="dim">–</span>') + "</td><td>" + (r.key === "hold" ? '<span class="dim">–</span>' : '<span class="num ' + sgn(r.edge) + '">' + (isNum(r.edge) ? (r.edge > 0 ? "+" : r.edge < 0 ? "−" : "") + Math.abs(r.edge).toFixed(2) + " pts" : "–") + "</span>") + '</td><td class="num">' + (r.key === "hold" || r.key === "voo" ? "–" : r.moves) + "</td></tr>"; }).join("") +
+        "</tbody></table></div>" + (SIM.sessions < 20 ? '<p class="dim" style="font-size:12px;margin-top:8px">Early days: a few weeks of results are mostly noise. Read this after a month or two.</p>' : "") + "</div>";
+    }
+    var pos = SIM.positions || [];
+    h += '<div class="grid2"><div class="card"><h2>What the sim holds <span class="sub">vs your real mix</span></h2>' +
+      (pos.length ? '<div class="tw"><table><thead><tr><th scope="col">Ticker</th><th scope="col">Last</th><th scope="col">Since bought</th><th scope="col" class="l">Compared with yours</th></tr></thead><tbody>' +
+        pos.map(function (p) { return '<tr><td class="tk">' + esc(p.ticker) + '</td><td class="num">' + money(p.last) + "</td><td>" + (p.status === "sold" ? '<span class="dim">–</span>' : pctc(p.ret_pct)) + '</td><td class="l">' + statusBadge(p.status) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+        : '<p class="empty">No positions yet.</p>') + "</div>";
+    var moves = [];
+    (SIM.orders || []).forEach(function (o) {
+      if ((o.book || "sim") !== "sim") return;
+      if (o.status === "pending" || o.status === "rejected" || o.status === "expired")
+        moves.push({ date: o.date, h: (o.action || "").toUpperCase() + " " + (o.ticker || "") + (o.size === "all" ? " (all)" : isNum(o.size) ? " (" + o.size + "% of the sim)" : ""), d: o.reason, st: o.status, note: o.note });
+    });
+    (SIM.trades || []).forEach(function (t) {
+      if (t.side === "dividend" || (t.book || "sim") !== "sim") return;
+      var extra = [];
+      if (isNum(t.pct_of_book)) extra.push(t.pct_of_book.toFixed(1) + "% of the sim");
+      if (isNum(t.price)) extra.push("at " + money(t.price));
+      if (isNum(t.pnl_pct)) extra.push("result " + pct(t.pnl_pct));
+      if (isNum(t.r)) extra.push(rr(t.r));
+      moves.push({ date: t.date, h: (t.side || "").toUpperCase() + " " + (t.ticker || "") + (t.source === "setup" ? " · setup" : t.source === "long_term" ? " · long-term" : ""), d: [t.reason, extra.join(", ")].filter(Boolean).join(" · "), st: "filled" });
+    });
+    moves.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    h += '<div class="card"><h2>Moves the judge\'s book made</h2>' + (moves.length ? '<div class="list">' + moves.slice(0, 30).map(function (x) {
+      return '<div class="li"><div class="row"><span class="h">' + esc(x.h) + '</span><span class="spacer"></span>' + statusBadge(x.st) + '<span class="dim" style="font-size:12px">' + fdate(x.date) + "</span></div>" + (x.d ? '<div class="d">' + esc(x.d) + "</div>" : "") + (x.note ? '<div class="d dim">' + esc(x.note) + "</div>" : "") + "</div>";
+    }).join("") + "</div>" : '<p class="empty">No moves yet. Long-term buy, add, trim and sell suggestions and long setups marked for the sim show up here once they fill.</p>') + "</div></div>";
+    h += '<div class="card"><details><summary>How the simulation works</summary><ul style="margin-top:8px">' + (SIM.rules || []).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
+      ((SIM.notes || []).length ? '<p class="dim" style="font-size:12px;margin-top:8px">Engine notes: ' + SIM.notes.map(esc).join("; ") + "</p>" : "") + "</details></div>";
+    el.innerHTML = h;
+  }
+
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3 ? 5 : err >= 1.5 ? 2 : 1;
+    var t = [], v = Math.ceil(lo / step) * step;
+    for (; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6));
+    return t;
+  }
+  function drawChart() {
+    var box = document.getElementById("chart");
+    if (!box || !SIM) return;
+    var data = (SIM.series || []).filter(function (r) { return isNum(r.sim); });
+    if (data.length < 2) { box.innerHTML = '<p class="empty">The line starts at 100 on ' + fdate(SIM.start_date) + " and grows one point per trading day. It appears after the first close.</p>"; return; }
+    var W = Math.max(box.clientWidth || 640, 300), H = W < 520 ? 230 : 280;
+    var L = 42, R = W < 520 ? 74 : 96, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
+    var vals = [];
+    data.forEach(function (r) { SERIES.forEach(function (s) { if (isNum(r[s.k])) vals.push(r[s.k]); }); });
+    var lo = Math.min.apply(null, vals.concat([100])), hi = Math.max.apply(null, vals.concat([100]));
+    var pad = Math.max((hi - lo) * 0.12, 0.4); lo -= pad; hi += pad;
+    var ticks = niceTicks(lo, hi, 4);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    var x = function (i) { return L + (data.length === 1 ? pw / 2 : pw * i / (data.length - 1)); };
+    var y = function (v) { return T + ph * (1 - (v - lo) / (hi - lo)); };
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Index levels of the three paper books, start = 100">';
+    svg += '<g class="grid">' + ticks.map(function (t) { return '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + (Math.round(t * 100) / 100) + "</text>"; }).join("") + "</g>";
+    svg += '<line class="base" x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(100).toFixed(1) + '" y2="' + y(100).toFixed(1) + '"/>';
+    var xi = [0, Math.floor((data.length - 1) / 2), data.length - 1].filter(function (v, i, a) { return a.indexOf(v) === i; });
+    svg += xi.map(function (i) { return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? "start" : i === data.length - 1 ? "end" : "middle") + '">' + fdate(data[i].date) + "</text>"; }).join("");
+    SERIES.forEach(function (s) {
+      var d = "";
+      data.forEach(function (r, i) { if (isNum(r[s.k])) d += (d ? "L" : "M") + x(i).toFixed(1) + " " + y(r[s.k]).toFixed(1); });
+      svg += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    // end labels, pushed apart so they never overlap
+    var last = data[data.length - 1];
+    var ends = SERIES.filter(function (s) { return isNum(last[s.k]); }).map(function (s) { return { s: s, v: last[s.k], y: y(last[s.k]) }; });
+    ends.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].ly = (ends[i - 1].ly || ends[i - 1].y) + 15;
+    ends.forEach(function (e) {
+      var ly = e.ly || e.y;
+      svg += '<circle cx="' + x(data.length - 1).toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="4" fill="' + e.s.color + '" stroke="#0f161f" stroke-width="2"/>';
+      svg += '<text class="lbl" x="' + (x(data.length - 1) + 9).toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '">' + esc(e.s.name) + " " + e.v.toFixed(1) + "</text>";
+    });
+    svg += '<g id="hov" style="display:none"><line class="xh" y1="' + T + '" y2="' + (T + ph) + '"/>' + SERIES.map(function (s) { return '<circle r="4" fill="' + s.color + '" stroke="#0f161f" stroke-width="2" data-k="' + s.k + '"/>'; }).join("") + "</g>";
+    svg += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>';
+    box.innerHTML = svg;
+    var svgEl = box.querySelector("svg"), hov = box.querySelector("#hov"), tip = box.querySelector("#tip"), hit = box.querySelector("#hit");
+    function move(ev) {
+      var r = svgEl.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+      var i = Math.round((sx - L) / pw * (data.length - 1));
+      i = Math.max(0, Math.min(data.length - 1, i));
+      var row = data[i], cx = x(i);
+      hov.style.display = "";
+      var ln = hov.querySelector("line"); ln.setAttribute("x1", cx); ln.setAttribute("x2", cx);
+      hov.querySelectorAll("circle").forEach(function (c) {
+        var v = row[c.getAttribute("data-k")];
+        if (isNum(v)) { c.setAttribute("cx", cx); c.setAttribute("cy", y(v)); c.style.display = ""; } else c.style.display = "none";
+      });
+      tip.innerHTML = '<div class="d">' + fdate(row.date, true) + "</div>" + SERIES.map(function (s) {
+        return isNum(row[s.k]) ? '<div class="r"><span><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + '</span><span class="num">' + row[s.k].toFixed(2) + " (" + pct(row[s.k] - 100) + ")</span></div>" : "";
+      }).join("");
+      tip.style.display = "block";
+      var px = cx / W * r.width, tw = tip.offsetWidth;
+      tip.style.left = (px + 14 + tw > r.width ? px - tw - 14 : px + 14) + "px";
+      tip.style.top = "8px";
+    }
+    function leave() { hov.style.display = "none"; tip.style.display = "none"; }
+    hit.addEventListener("pointermove", move);
+    hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", leave);
+  }
+  var rz;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (state.tab === "sim") drawChart(); }, 150); });
+
+  // ---------- setups
+  function renderSetups() {
+    var el = document.getElementById("tab-setups");
+    var sc = D.scorecard || {};
+    var tiles = [
+      ["Graded", isNum(sc.graded) ? sc.graded : 0, "since " + fdate(sc.since)],
+      ["Win rate", isNum(sc.win_rate) ? sc.win_rate.toFixed(0) + "%" : "–", (sc.wins || 0) + "W " + (sc.losses || 0) + "L " + (sc.scratches || 0) + "S"],
+      ["Average", rr(sc.avg_r), "per graded setup"],
+      ["Total", rr(sc.total_r), "sum of results"],
+      ["Profit factor", isNum(sc.profit_factor) ? sc.profit_factor.toFixed(2) : "–", "gains ÷ losses"],
+      ["Not triggered", isNum(sc.not_triggered) ? sc.not_triggered : 0, (sc.open || 0) + " open · " + (sc.pending || 0) + " waiting"]
+    ].map(function (t) { return '<div class="tile"><div class="k">' + esc(t[0]) + '</div><div class="v">' + esc(t[1]) + '</div><div class="x">' + esc(t[2]) + "</div></div>"; }).join("");
+    var lg = sc.legacy;
+    var h = '<div class="card"><h2>Setup scorecard <span class="sub">graded automatically from daily prices</span></h2><div class="tiles six">' + tiles + "</div>" +
+      (lg ? '<p class="dim" style="font-size:12.5px;margin-top:10px">Before ' + fdate(sc.since) + " (old email briefs, through " + fdate(lg.through) + "): " + (lg.setups || 0) + " setups, " + (lg.wins || 0) + " wins, " + (lg.losses || 0) + " losses, " + (lg.scratches || 0) + " scratches, " + (lg.not_triggered || 0) + " not triggered." + (lg.note ? " " + esc(lg.note) : "") + "</p>" : "") +
+      (sc.rules ? '<details style="margin-top:6px"><summary>Grading rules</summary><p class="mut" style="margin-top:6px;font-size:13px">' + esc(sc.rules) + "</p></details>" : "") + "</div>";
+    var live = (D.setups || []).filter(function (s) { return s.status === "pending" || s.status === "open"; });
+    h += '<div class="card"><h2>Live setups</h2>' + (live.length ? '<div class="list">' + live.map(function (s) {
+      return '<div class="li"><div class="row"><span class="act ' + esc(s.direction) + '" style="min-width:0">' + esc(s.direction || "") + '</span><span class="tk">' + esc(s.ticker) + '</span><span class="dim">' + esc(s.entry_type || "") + '</span><span class="spacer"></span>' + statusBadge(s.status) + (s.sim ? '<span class="badge info">In the sim</span>' : "") + "</div>" +
+        '<div class="d mono">Entry ' + money(s.entry) + " · stop " + money(s.stop) + " · target " + money(s.target) + (isNum(s.rr) ? " · " + s.rr.toFixed(1) + " : 1" : "") + (s.fill_price ? " · filled " + money(s.fill_price) : "") + "</div>" +
+        (s.catalyst ? '<div class="d">' + esc(s.catalyst) + "</div>" : "") + (s.invalidation ? '<div class="d dim">Wrong if: ' + esc(s.invalidation) + "</div>" : "") + '<div class="d dim">From the ' + fdate(s.date) + " brief" + (isNum(s.sessions) ? " · " + s.sessions + " of 5 sessions used" : "") + "</div></div>";
+    }).join("") + "</div>" : '<p class="empty">No live setups. The brief only posts one when the risk and reward are clearly worth it.</p>') + "</div>";
+    var done = (D.setups || []).filter(function (s) { return s.status !== "pending" && s.status !== "open"; });
+    h += '<div class="card"><h2>History</h2>' + (done.length ? '<div class="tw"><table><thead><tr><th scope="col">Date</th><th scope="col">Ticker</th><th scope="col" class="hide-s">Plan</th><th scope="col">Result</th><th scope="col" class="l">Outcome</th></tr></thead><tbody>' +
+      done.map(function (s) {
+        return "<tr><td>" + fdate(s.date) + '</td><td class="tk">' + esc(s.ticker) + ' <span class="dim" style="font-weight:500">' + esc(s.direction || "") + '</span></td><td class="num hide-s">' + money(s.entry) + " / " + money(s.stop) + " / " + money(s.target) + '</td><td class="num ' + sgn(s.result_r) + '">' + rr(s.result_r) + '</td><td class="l">' + statusBadge(s.status) + (s.note ? '<span class="note">' + esc(s.note) + "</span>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" : '<p class="empty">Nothing graded yet under the new rules.</p>') + "</div>";
+    el.innerHTML = h;
+  }
+
+  // ---------- research
+  function renderResearch() {
+    var el = document.getElementById("tab-research");
+    var rs = D.research || [];
+    if (!rs.length) { el.innerHTML = '<div class="card"><h2>Research</h2><p class="empty">No research notes yet.</p></div>'; return; }
+    el.innerHTML = rs.map(function (r, ri) {
+      return '<div class="card"><div class="row"><span class="kicker">' + (r.kind === "prep" ? "Evening prep" : r.kind === "base" ? "Base research" : esc(r.kind || "Research")) + '</span><span class="dim" style="font-size:12px">' + fdate(r.date, true) + "</span></div>" +
+        '<h2 style="margin:6px 0 4px">' + esc(r.title || "") + "</h2>" + (r.summary ? '<p class="mut" style="margin-bottom:8px">' + esc(r.summary) + "</p>" : "") +
+        (r.items || []).map(function (it) {
+          return "<details" + (ri === 0 && it === (r.items || [])[0] ? " open" : "") + "><summary>" + (it.ticker ? '<span class="badge info">' + esc(it.ticker) + "</span>" : "") + esc(it.topic || "") + "</summary>" +
+            ((it.points || []).length ? '<ul style="margin-top:6px">' + it.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : "") +
+            (it.body ? '<p style="margin-top:6px">' + esc(it.body) + "</p>" : "") + srcs(it.sources) + "</details>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+
+  // ---------- archive
+  function renderArchive() {
+    var el = document.getElementById("tab-archive");
+    el.innerHTML = '<div class="card"><h2>Past briefs</h2>' + (BRIEFS.length ? '<div class="list">' + BRIEFS.map(function (b, i) {
+      var head = b.headline || (b.takeaways || [])[0] || "";
+      var n = (b.suggestions || []).length;
+      return '<button class="li" style="text-align:left;width:100%" data-brief="' + i + '"><div class="row"><span class="h">' + fdate(b.date, true) + "</span>" + (b.market_tone ? '<span class="badge ' + badgeTone(b.market_tone) + '">' + esc(b.market_tone) + "</span>" : "") + (n ? '<span class="badge">' + n + " suggestion" + (n === 1 ? "" : "s") + "</span>" : "") + "</div>" + (head ? '<div class="d">' + esc(head) + "</div>" : "") + "</button>";
+    }).join("") + "</div>" : '<p class="empty">No briefs yet.</p>') + "</div>";
+  }
+
+  // ---------- about
+  function renderAbout() {
+    var hold = (D.holdings || []).map(function (h) { return h.ticker; }).join(", ");
+    var watch = (D.watchlist || []).join(", ");
+    var runs = D.runs || [];
+    document.getElementById("tab-about").innerHTML =
+      '<div class="card"><h2>How this works</h2><ul>' +
+      "<li>A research run each weekday evening reads the close and the after-hours news and prepares notes for the next day.</li>" +
+      "<li>The morning brief writes today's market read, holdings, news, catalysts, a deep dive, an idea to study and any suggestions straight to this page.</li>" +
+      "<li>Every suggestion is copied into a paper simulation that starts from the same mix as the real holdings. It is compared with doing nothing and with owning only VOO, so you can see whether the suggestions add anything.</li>" +
+      "<li>Short-term setups are graded by R (the result divided by the planned risk) from daily prices, with no judgement calls.</li>" +
+      "<li>The page rebuilds from the database after each run and after each close.</li></ul>" +
+      '<p class="mut" style="margin-top:10px;font-size:13px">Tracking: ' + esc(hold || "–") + (watch ? " · watchlist: " + esc(watch) : "") + "</p></div>" +
+      '<div class="card"><h2>What this page never shows</h2><p class="mut" style="font-size:13px">No balances, share counts, cash or account details. The simulation uses a notional book indexed to 100, so it shows returns, not money. Nothing here places, stages or sends a real order.</p></div>' +
+      (runs.length ? '<div class="card"><h2>Recent runs</h2><div class="list">' + runs.map(function (r) {
+        return '<div class="li"><div class="row"><span class="h">' + esc(r.kind || "run") + '</span><span class="spacer"></span>' + (r.status ? '<span class="badge ' + (/ok|done|success/i.test(r.status) ? "good" : /fail|error/i.test(r.status) ? "bad" : "") + '">' + esc(r.status) + "</span>" : "") + '<span class="dim" style="font-size:12px">' + esc(etTime(r.started_at)) + "</span></div>" + (r.summary ? '<div class="d">' + esc(r.summary) + "</div>" : "") + "</div>";
+      }).join("") + "</div></div>" : "") +
+      '<div class="card"><p class="dim" style="font-size:12.5px">Data: Yahoo Finance daily prices, company releases, Reuters and other outlets linked in each brief. Not financial advice; past results in a paper simulation say little about the future, and small samples are noisy.</p></div>';
+  }
+
+  function sideFoot() {
+    var b = BRIEFS[0];
+    var bits = [];
+    if (b) bits.push("Latest brief: " + fdate(b.date, true));
+    if (SIM && SIM.last_date) bits.push("Sim marked to " + fdate(SIM.last_date) + " close");
+    var build = (document.querySelector('meta[name="stocks-build"]') || {}).content;
+    if (build) bits.push("Page built " + ago(build));
+    document.getElementById("sidefoot").innerHTML = bits.map(esc).join("<br>") + "<br><br>Paper simulation only. Not financial advice.";
+    document.getElementById("topupd").textContent = b ? fdate(b.date) : "";
+  }
+
+  renderToday(); renderSim(); renderSetups(); renderResearch(); renderArchive(); renderAbout(); sideFoot();
+  var h0 = (location.hash || "").slice(1);
+  go(TABS.some(function (t) { return t.id === h0; }) ? h0 : "today");
+})();
+</script>
+</body>
+</html>
