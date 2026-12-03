@@ -111,8 +111,8 @@ def yahoo_symbol(t):
     return t.replace(".", "-").upper()
 
 
-def fetch_yahoo(ticker, since):
-    """Daily bars from Yahoo's chart API. Returns {date: bar} or raises."""
+def yahoo_chart(ticker, since):
+    """Raw result of Yahoo's chart API (daily bars from ~10 days before `since`)."""
     start = dt.datetime.combine(dt.date.fromisoformat(since) - dt.timedelta(days=10), dt.time(), ET)
     p1, p2 = int(start.timestamp()), int(time.time()) + 86400
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d"
@@ -120,7 +120,12 @@ def fetch_yahoo(ticker, since):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) stock-dashboard/1.0"})
     with urllib.request.urlopen(req, timeout=25) as r:
         data = json.load(r)
-    res = data["chart"]["result"][0]
+    return data["chart"]["result"][0]
+
+
+def fetch_yahoo(ticker, since):
+    """Daily bars from Yahoo's chart API. Returns {date: bar} or raises."""
+    res = yahoo_chart(ticker, since)
     tz = ZoneInfo(res.get("meta", {}).get("exchangeTimezoneName") or "America/New_York")
     q = res["indicators"]["quote"][0]
     bars = {}
@@ -136,6 +141,52 @@ def fetch_yahoo(ticker, since):
         if d in bars:
             bars[d]["dividend"] = round(float(ev["amount"]), 6)
     return bars
+
+
+def update_history(db, log=print):
+    """One document per holding/watchlist ticker with ~13 months of daily closes.
+
+    Public market data only (prices, no positions): the dashboard uses it for the
+    holdings cards (day, 1M, YTD, 50/200-day, 52-week range, sparkline).
+    """
+    cfg = db.config.find_one({"_id": "current"}) or {}
+    tickers = []
+    for x in (cfg.get("holdings") or []) + (cfg.get("watchlist") or []):
+        t = x if isinstance(x, str) else (x or {}).get("ticker")
+        if t and t.upper() not in tickers:
+            tickers.append(t.upper())
+    since = (now_utc().astimezone(ET).date() - dt.timedelta(days=400)).isoformat()
+    ok = 0
+    for t in tickers:
+        try:
+            res = yahoo_chart(t, since)
+        except Exception as e:
+            log(f"history: {t} not fetched ({type(e).__name__})")
+            continue
+        tz = ZoneInfo(res.get("meta", {}).get("exchangeTimezoneName") or "America/New_York")
+        q = res["indicators"]["quote"][0]
+        closes = []
+        for i, ts in enumerate(res.get("timestamp") or []):
+            c = q["close"][i]
+            if c is None:
+                continue
+            d = dt.datetime.fromtimestamp(ts, tz).date().isoformat()
+            if session_complete(d):
+                closes.append([d, round(float(c), 4)])
+        if len(closes) < 2:
+            continue
+        meta = res.get("meta") or {}
+        doc = {"ticker": t, "closes": closes[-300:], "fetched_at": iso(), "source": "yahoo-direct",
+               "currency": meta.get("currency"), "exchange": meta.get("exchangeName")}
+        px, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+        if isinstance(px, (int, float)) and ts:
+            lt = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+            if lt.astimezone(ET).date().isoformat() > closes[-1][0]:
+                doc["live"] = {"price": round(float(px), 4), "time": iso(lt)}
+        db.history.replace_one({"_id": t}, dict(doc, _id=t), upsert=True)
+        ok += 1
+    log(f"history: {ok}/{len(tickers)} tickers updated")
+    return ok
 
 
 def session_complete(d):
@@ -505,6 +556,8 @@ def main():
         print(f"sim: could not reach Mongo ({type(e).__name__})", file=sys.stderr)
         return 1
     Engine(db).run(fetch=not args.no_fetch)
+    if not args.no_fetch:
+        update_history(db)
     return 0
 
 

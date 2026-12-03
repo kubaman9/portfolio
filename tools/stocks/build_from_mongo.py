@@ -21,6 +21,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -363,6 +364,52 @@ def research_public(sc, r):
     return out
 
 
+def _r(x, nd=2):
+    return round(x, nd) if isinstance(x, (int, float)) and math.isfinite(x) else None
+
+
+def market_public(history, names):
+    """Per-ticker stats from public daily closes (engine collection `history`)."""
+    out = {}
+    for h in history or []:
+        t = ticker_ok(h.get("ticker") or h.get("_id"))
+        rows = [r for r in (h.get("closes") or []) if isinstance(r, (list, tuple)) and len(r) == 2
+                and isinstance(r[1], (int, float)) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r[0]))]
+        if not t or len(rows) < 2:
+            continue
+        rows.sort(key=lambda r: r[0])
+        dates = [r[0] for r in rows]
+        closes = [float(r[1]) for r in rows]
+        last, prev, asof, live = closes[-1], closes[-2], dates[-1], False
+        lv = h.get("live") or {}
+        if isinstance(lv.get("price"), (int, float)) and str(lv.get("time", ""))[:10] >= asof:
+            prev, last, live = closes[-1], float(lv["price"]), True
+        series = closes + ([last] if live else [])
+
+        def back(n):
+            return series[-1 - n] if len(series) > n else None
+
+        def chg(a):
+            return _r(100 * (last / a - 1)) if a else None
+
+        year = (live and str(lv["time"])[:4]) or asof[:4]
+        prior = [c for d, c in zip(dates, closes) if d[:4] < year]
+        win = closes[-252:] + ([last] if live else [])
+        lo, hi = min(win), max(win)
+        sma = lambda n: (sum(series[-n:]) / n) if len(series) >= n else None
+        s50, s200 = sma(50), sma(200)
+        out[t] = {
+            "name": names.get(t), "last": _r(last), "asof": asof, "live": live,
+            "live_time": str(lv.get("time")) if live else None,
+            "day_pct": chg(prev), "r5d_pct": chg(back(5)), "r1m_pct": chg(back(21)), "r3m_pct": chg(back(63)),
+            "ytd_pct": chg(prior[-1]) if prior else None,
+            "vs50_pct": chg(s50), "vs200_pct": chg(s200),
+            "lo52": _r(lo), "hi52": _r(hi), "range52_pos_pct": _r(100 * (last - lo) / (hi - lo), 0) if hi > lo else None,
+            "spark": [_r(c) for c in series[-64:]], "spark_from": dates[-64:][0],
+        }
+    return out
+
+
 def assemble(raw):
     """raw: dict of plain Mongo docs (see load_from_mongo). Returns the public payload."""
     sc = Scrubber()
@@ -376,6 +423,11 @@ def assemble(raw):
         if x.get("ticker"):
             holdings.append(x)
     watch = [ticker_ok(w if isinstance(w, str) else (w or {}).get("ticker")) for w in cfg.get("watchlist") or []]
+    names = {x["ticker"]: x.get("name") for x in holdings}
+    for w in cfg.get("watchlist") or []:
+        if isinstance(w, dict) and ticker_ok(w.get("ticker")):
+            names[ticker_ok(w.get("ticker"))] = sc.s(w.get("name"), 80) if w.get("name") else None
+    wanted = {x["ticker"] for x in holdings} | {w for w in watch if w}
     briefs = sorted(raw.get("briefs") or [], key=lambda b: b.get("date") or b.get("_id") or "", reverse=True)[:45]
     setups = sorted(raw.get("setups") or [], key=lambda s: (s.get("date") or "", s.get("_id") or ""), reverse=True)[:120]
     research = sorted(raw.get("research") or [], key=lambda r: (r.get("date") or "", r.get("created_at") or ""),
@@ -390,6 +442,8 @@ def assemble(raw):
         "scorecard": scorecard_public(sc, raw.get("scorecard")),
         "sim": sim_public(sc, raw.get("sim_state"), raw.get("sim_equity") or [], raw.get("sim_trades") or [],
                           raw.get("sim_orders") or []),
+        "market": market_public([h for h in raw.get("history") or []
+                                 if ticker_ok(h.get("ticker") or h.get("_id")) in wanted], names),
         "research": [research_public(sc, r) for r in research],
         "runs": [pick(sc, r, {"started_at": "d", "finished_at": "d", "kind": "s", "status": "s", "summary": "s"})
                  for r in runs],
@@ -431,6 +485,7 @@ def load_from_db(db):
         "sim_orders": many("sim_orders", sort=[("created_at", -1)], n=50),
         "research": many("research", sort=[("date", -1)], n=14),
         "runs": many("runs", sort=[("started_at", -1)], n=12),
+        "history": many("history"),
     }
 
 
