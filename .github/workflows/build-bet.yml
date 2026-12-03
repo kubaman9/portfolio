@@ -15,9 +15,12 @@ name: Build betting dashboard from Mongo
 # of chances to publish, and the first one that finds the card ready wins:
 #  - the early-morning schedules below wait (up to 7:30am ET) for the daily run;
 #  - every ledger-pipeline run (~every 26 min) triggers a quick check that publishes
-#    only if today's run has finished and the page has not been published today.
-# Once the page is published that day every later try exits in seconds, so the site
-# still changes once a day. Manual runs and template pushes publish immediately.
+#    only if today's run has finished and the page does not show today's card yet.
+# "Finished" = today's kind:"scheduled" run is completed AND today's card is in Mongo
+# (tools/bet/wait_for_daily_run.py); the prep run does not count. The page carries a
+# bet-day stamp, so once today's card is live every later try exits in seconds. A run
+# that finishes after 7:30 still gets published by the next check. Manual runs and
+# template pushes publish immediately.
 on:
   schedule:
     - cron: "41,53 7 * * *"         # 3:41, 3:53am EDT
@@ -106,20 +109,37 @@ jobs:
 
           event="${{ github.event_name }}"
           if [ "$event" = "schedule" ] || [ "$event" = "workflow_run" ]; then
-            # already published today (after 3am ET)? then this is a duplicate try: stop.
-            built=$(grep -o 'bet-build" content="[^"]*"' ../ghpages/bet/index.html | sed 's/.*content="//; s/"//' || true)
-            if [ -n "$built" ]; then
-              built_et=$(TZ=America/New_York date -d "$built" +%F%H)
-              today=$(TZ=America/New_York date +%F)
-              if [ "${built_et:0:10}" = "$today" ] && [ "${built_et:10:2}" -ge 3 ]; then
-                echo "already published this morning ($built UTC); nothing to do"
-                exit 0
-              fi
+            today=$(TZ=America/New_York date +%F)
+            # The live page says which day's card it shows (bet-day). Already today's? Stop.
+            page_day=$(grep -o 'bet-day" content="[^"]*"' ../ghpages/bet/index.html | sed 's/.*content="//; s/"//' || true)
+            if [ "$page_day" = "$today" ]; then
+              echo "today's card ($today) is already on the site; nothing to do"
+              exit 0
             fi
+            # Has today's 3am run really finished (scheduled run completed AND its card in
+            # Mongo)? 0 = yes, 3 = not yet, 4 = 7:30am ET passed without it.
+            set +e
             if [ "$event" = "workflow_run" ]; then
-              python3 tools/bet/wait_for_daily_run.py --until-et 07:30 --check || { echo "not ready; a later run will publish"; exit 0; }
+              python3 tools/bet/wait_for_daily_run.py --until-et 07:30 --check
             else
               python3 tools/bet/wait_for_daily_run.py --until-et 07:30
             fi
+            rc=$?
+            set -e
+            case "$rc" in
+              0) ;;
+              3) echo "not ready; a later run will publish"; exit 0 ;;
+              4)
+                # No finished run by 7:30: publish what Mongo holds, but only once that day.
+                built=$(grep -o 'bet-build" content="[^"]*"' ../ghpages/bet/index.html | sed 's/.*content="//; s/"//' || true)
+                if [ -n "$built" ]; then
+                  built_et=$(TZ=America/New_York date -d "$built" +%F%H)
+                  if [ "${built_et:0:10}" = "$today" ] && [ "${built_et:10:2}" -ge 3 ]; then
+                    echo "no card for $today yet and the fallback page already went out ($built UTC); waiting for the run"
+                    exit 0
+                  fi
+                fi ;;
+              *) echo "::error::wait_for_daily_run.py failed (exit $rc)"; exit "$rc" ;;
+            esac
           fi
           build_and_publish

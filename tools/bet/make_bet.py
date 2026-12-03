@@ -36,7 +36,7 @@ PBKDF2_ITERATIONS = 250000
 MIN_OUTPUT_BYTES = 20 * 1024  # a build that collapses to ~1KB (empty archive) must fail loud
 
 WRAPPER_TEMPLATE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="bet-build" content="{build_id}"><meta name="bet-src" content="{src_hash}"><title>Kubaman Ledger</title>
+<meta name="robots" content="noindex,nofollow"><meta name="bet-build" content="{build_id}"><meta name="bet-src" content="{src_hash}"><meta name="bet-day" content="{latest_day}"><title>Kubaman Ledger</title>
 <style>:root{{color-scheme:light dark}}body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b10;color:#e8eef5;font:16px Inter,system-ui,sans-serif}}
 form{{width:min(320px,86vw)}}h1{{font-size:22px;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:10px}}h1 i{{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#19e68c;color:#04130b;font-style:normal;box-shadow:0 0 22px rgba(25,230,140,.35)}}input,button{{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #263443;font:inherit;margin-bottom:10px}}
 input{{background:#0f161f;color:inherit}}input:focus{{outline:none;border-color:#19e68c}}button{{background:#19e68c;color:#03140b;border:0;font-weight:700;cursor:pointer}}#e{{color:#f08a7c;min-height:1.2em;font-size:14px}}</style></head>
@@ -121,11 +121,13 @@ def main():
         fail(f"a known matchup ({sample_matchup!r}) from the archive is not present in the substituted page — substitution is suspect")
 
     build_id = args.build_id or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Which day's card this page shows; build-bet.yml reads it to publish once a day.
+    latest_day = re.sub(r"[^0-9-]", "", str(archive["index"].get("latest_day") or sorted(archive["days"])[-1]))
     if args.public:
         # No gate: the dashboard itself is the page. The two freshness stamps go in
         # its <head> so the run can still verify a build without parsing the data.
         src_hash = hashlib.sha256(plaintext.encode("utf-8")).hexdigest()[:16]
-        stamps = f'<meta name="bet-build" content="{build_id}"><meta name="bet-src" content="{src_hash}">'
+        stamps = f'<meta name="bet-build" content="{build_id}"><meta name="bet-src" content="{src_hash}"><meta name="bet-day" content="{latest_day}">'
         output = re.sub(r"<head>", "<head>" + stamps, plaintext, count=1, flags=re.I)
         if stamps not in output:
             fail("public build: could not find <head> to stamp")
@@ -144,7 +146,7 @@ def main():
     src_hash = hashlib.sha256(plaintext.encode("utf-8")).hexdigest()[:16]
     output = WRAPPER_TEMPLATE.format(
         salt_b64=salt_b64, iv_b64=iv_b64, ct_b64=ct_b64, iterations=PBKDF2_ITERATIONS,
-        build_id=build_id, src_hash=src_hash,
+        build_id=build_id, src_hash=src_hash, latest_day=latest_day,
     )
 
     # ---- Safety checks on the FINAL output file, before it ever touches disk for real ----
