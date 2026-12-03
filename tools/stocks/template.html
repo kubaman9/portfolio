@@ -40,7 +40,7 @@ li{margin:3px 0}
 .side{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:linear-gradient(180deg,#0a1017,#070b10);display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
 .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#7cc0ff,#2f6fd6);color:#04101f;font-weight:800;font-size:18px;box-shadow:0 0 22px rgba(96,165,250,.3)}
-.brand-name{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand-name{font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
 .brand-sub{font:500 10.5px var(--mono);color:var(--muted)}
 .nav{display:flex;flex-direction:column;gap:3px}
 .nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#c5d0dc;font-weight:500;text-align:left}
@@ -55,7 +55,7 @@ li{margin:3px 0}
 .tab{display:none;flex-direction:column;gap:14px}
 .tab.on{display:flex}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
-.card>h2{margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card>h2{margin-bottom:10px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
 .card>h2 .sub{font-weight:500;color:var(--muted);font-size:12.5px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -163,9 +163,12 @@ details[open]>summary::before{transform:rotate(90deg)}
 }
 @media (max-width:640px){
   .hero h1{font-size:19px}
-  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .tiles.six{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tile .v{font-size:19px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:17px}
+  .tile .lg{display:none}
+  .legend .dim{display:none}
   .hide-s{display:none}
   td,th{padding:7px 5px}
 }
@@ -472,7 +475,7 @@ var DATA = /*__STOCK_DATA__*/null;
     }
     var tiles = SERIES.map(function (s) {
       var x = m[s.k] || {};
-      return '<div class="tile"><div class="k"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + ' <span class="dim">· ' + esc(s.long) + '</span></div><div class="v ' + sgn(x.ret_pct) + '">' + pct(x.ret_pct) + '</div><div class="x">Index ' + (isNum(x.index) ? x.index.toFixed(2) : "100.00") + (isNum(x.day_pct) ? " · last day " + pct(x.day_pct) : "") + (isNum(x.max_dd_pct) && x.max_dd_pct < 0 ? " · worst drop " + pct(x.max_dd_pct) : "") + "</div></div>";
+      return '<div class="tile"><div class="k"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + ' <span class="dim lg">· ' + esc(s.long) + '</span></div><div class="v ' + sgn(x.ret_pct) + '">' + pct(x.ret_pct) + '</div><div class="x">Index ' + (isNum(x.index) ? x.index.toFixed(2) : "100.00") + (isNum(x.day_pct) ? " · last day " + pct(x.day_pct) : "") + (isNum(x.max_dd_pct) && x.max_dd_pct < 0 ? " · worst drop " + pct(x.max_dd_pct) : "") + "</div></div>";
     }).join("");
     var h = '<div class="card hero"><span class="kicker">Is it working?</span><p class="verdict" style="margin:8px 0 12px">' + esc(verdict) + '</p><div class="tiles">' + tiles + "</div>" +
       '<div class="meta">All paper books start at 100 on ' + fdate(SIM.start_date, true) + (SIM.last_date ? " · marked to the " + fdate(SIM.last_date) + " close" : "") + "</div></div>";
