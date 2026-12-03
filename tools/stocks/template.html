@@ -460,11 +460,11 @@ var DATA = /*__STOCK_DATA__*/null;
     vals = (vals || []).filter(isNum);
     if (vals.length < 2) return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"></svg>';
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), sp = hi - lo || 1;
-    var up = vals[vals.length - 1] >= vals[0], col = up ? "var(--green)" : "var(--red)";
+    var col = "#5aa2f0";
     var pts = vals.map(function (v, i) { return [(i * (w - 4) / (vals.length - 1) + 2), (h - 3 - (v - lo) / sp * (h - 6))]; });
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
     var last = pts[pts.length - 1];
-    return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + "L" + last[0].toFixed(1) + " " + h + "L2 " + h + 'Z" fill="' + col + '" opacity=".09"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+    return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + "L" + last[0].toFixed(1) + " " + h + "L2 " + h + 'Z" fill="' + col + '" opacity=".10"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
   }
   function dayPill(x) {
     return '<span class="pill ' + (!isNum(x) ? "flat" : x > 0 ? "pos" : x < 0 ? "neg" : "flat") + '">' + pct(x) + "</span>";
@@ -599,11 +599,24 @@ var DATA = /*__STOCK_DATA__*/null;
       '<div class="card">' + holdingsHtml(b, latest) + (latest ? watchHtml() : "") + "</div>";
     if (latest) h += simCard();
     var judge = b.judge && b.judge.summary ? '<p style="margin-bottom:10px;color:#d7e0ea">' + esc(b.judge.summary) + (b.judge.why ? ' <span class="mut">' + esc(b.judge.why) + "</span>" : "") + "</p>" : "";
-    h += '<div class="sec"><h2>The call</h2><span class="sub">paper only</span></div><div class="card">' + judge + suggestionsHtml(b) + "</div>";
+    if ((b.suggestions || []).length || judge || !b.backfilled)
+      h += '<div class="sec"><h2>The call</h2><span class="sub">paper only</span></div><div class="card">' + judge + suggestionsHtml(b) + "</div>";
     if ((b.views || []).length) h += '<div class="sec"><h2>Three views</h2><span class="sub">each runs its own paper book</span></div><div class="card">' + viewsHtml(b) + "</div>";
-    h += '<div class="sec"><h2>Market</h2></div><div class="card">' + snapshotHtml(b) + "</div>";
-    h += '<div class="grid2"><div class="card"><h2>Coming up</h2>' + catalystsHtml(b) + '</div><div class="card"><h2>News</h2>' + newsHtml(b) + "</div></div>";
-    h += '<div class="grid2"><div class="card"><h2>Deep dive</h2>' + deepHtml(b) + '</div><div class="card"><h2>Idea to study</h2>' + ideaHtml(b) + "</div></div>";
+    if ((b.snapshot || []).length) h += '<div class="sec"><h2>Market</h2></div><div class="card">' + snapshotHtml(b) + "</div>";
+    var pairs = [];
+    if ((b.catalysts || []).length) pairs.push(["Coming up", catalystsHtml(b)]);
+    if ((b.news || []).length) pairs.push(["News", newsHtml(b)]);
+    var d = b.deep_dive, i = b.idea;
+    if (d && (d.summary || (d.points || []).length)) pairs.push(["Deep dive", deepHtml(b)]);
+    if (i && (i.summary || (i.why || []).length)) pairs.push(["Idea to study", ideaHtml(b)]);
+    for (var pi = 0; pi < pairs.length; pi += 2) {
+      var two = pairs.slice(pi, pi + 2).map(function (x) { return '<div class="card"><h2>' + esc(x[0]) + "</h2>" + x[1] + "</div>"; }).join("");
+      h += pairs.length - pi > 1 ? '<div class="grid2">' + two + "</div>" : two;
+    }
+    var brief_bits = [];
+    if (d && d.ticker && !(d.summary || (d.points || []).length)) brief_bits.push("Deep dive: " + d.ticker);
+    if (i && i.ticker && !(i.summary || (i.why || []).length)) brief_bits.push("Idea to study: " + (i.name || i.ticker) + (i.name ? " (" + i.ticker + ")" : ""));
+    if (brief_bits.length) h += '<p class="dim" style="font-size:12.5px;margin:0 4px">' + brief_bits.map(esc).join(" · ") + "</p>";
     if ((b.risk || []).length || (b.sources || []).length || (b.errors || []).length) {
       h += '<div class="card"><h2>Risks and sources</h2>' + ((b.risk || []).length ? "<ul>" + b.risk.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "") +
         srcs(b.sources) + ((b.errors || []).length ? '<p class="dim" style="font-size:12px;margin-top:6px">Gaps in this run: ' + b.errors.map(esc).join("; ") + "</p>" : "") + "</div>";
@@ -847,7 +860,7 @@ var DATA = /*__STOCK_DATA__*/null;
     var build = (document.querySelector('meta[name="stocks-build"]') || {}).content;
     if (build) bits.push("Page built " + ago(build));
     document.getElementById("sidefoot").innerHTML = bits.map(esc).join("<br>") + "<br><br>Paper simulation only. Not financial advice.";
-    document.getElementById("topupd").textContent = b ? fdate(b.date) : "";
+    document.getElementById("topupd").textContent = build ? "Updated " + ago(build) : (b ? fdate(b.date) : "");
   }
 
   renderToday(); renderSim(); renderSetups(); renderResearch(); renderArchive(); renderAbout(); sideFoot();
