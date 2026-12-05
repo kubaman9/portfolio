@@ -183,8 +183,20 @@ def brief_public(sc, b):
              "r1m_pct": "n", "ytd_pct": "n", "vs50_pct": "n", "vs200_pct": "n", "range52_pos_pct": "n0",
              "next_earnings": "s", "thesis": "s", "thesis_reason": "s", "news": "s", "dividend": "s"}
     out["holdings"] = [pick(sc, x, hspec) for x in (b.get("holdings") or [])[:20] if isinstance(x, dict)]
-    out["news"] = [pick(sc, x, {"ticker": "t", "headline": "s", "summary": "s", "source": "s", "url": "u",
-                                "published": "s"}) for x in (b.get("news") or [])[:20] if isinstance(x, dict)]
+    news = []
+    for x in (b.get("news") or [])[:20]:
+        if not isinstance(x, dict):
+            continue
+        n = pick(sc, x, {"ticker": "t", "headline": "s", "summary": "s", "source": "s", "url": "u",
+                         "published": "s"})
+        tone = str(x.get("tone") or "").strip().lower()
+        if tone in ("good", "bad", "neutral"):
+            n["tone"] = tone
+        pts = slist(sc, x.get("points"), 3, 220)
+        if pts:
+            n["points"] = pts
+        news.append(n)
+    out["news"] = news
     dd = b.get("deep_dive")
     if isinstance(dd, dict):
         d = pick(sc, dd, {"ticker": "t", "title": "s", "verdict": "s", "summary": "s", "what_changes": "s"})
@@ -210,12 +222,17 @@ def brief_public(sc, b):
         if not isinstance(v, dict):
             continue
         x = pick(sc, v, {"book": "s", "name": "s", "stance": "s", "summary": "s"})
+        x["points"] = slist(sc, v.get("points"), 3, 220)
         x["suggestions"] = [pick(sc, y, sspec) for y in (v.get("suggestions") or [])[:6] if isinstance(y, dict)]
         views.append({k: val for k, val in x.items() if val not in (None, "", [])})
     out["views"] = views
     j = b.get("judge")
     if isinstance(j, dict):
-        out["judge"] = pick(sc, j, {"summary": "s", "why": "s", "sided_with": "s", "overruled": "s"})
+        jj = pick(sc, j, {"summary": "s", "why": "s", "sided_with": "s", "overruled": "s"})
+        pts = slist(sc, j.get("points"), 4, 220)
+        if pts:
+            jj["points"] = pts
+        out["judge"] = jj
     out["sources"] = sources(sc, b.get("sources"), 20)
     out["errors"] = slist(sc, b.get("errors"), 6, 300)
     return {k: v for k, v in out.items() if v not in (None, "", [], {})}

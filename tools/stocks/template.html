@@ -63,7 +63,7 @@ li{margin:3px 0}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spacer{flex:1}
 .kicker{font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.hero h1{font-size:22px;font-weight:800;line-height:1.25;margin:8px 0 10px;letter-spacing:-.02em}
+.hero h1{font-size:19px;font-weight:700;line-height:1.32;margin:10px 0 0;letter-spacing:-.015em}
 .take li{margin:6px 0;color:#d7e0ea}
 .meta{font-size:12px;color:var(--dim);margin-top:10px}
 .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:#c9d4df;white-space:nowrap}
@@ -205,11 +205,146 @@ details[open]>summary::before{transform:rotate(90deg)}
 .view{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .view ul{margin-top:8px;font-size:13px}
 
+/* short bullets instead of paragraphs */
+.bl{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+.bl li{position:relative;margin:0;padding-left:15px;font-size:13.5px;line-height:1.45;color:#cdd7e2}
+.bl li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.bl.g li::before{background:var(--green)} .bl.r li::before{background:var(--red)} .bl.b li::before{background:var(--blue)}
+.bl.sm li{font-size:12.5px;color:var(--muted)}
+.bl.take{margin-top:10px;gap:7px}
+.bl.take li{font-size:14px;color:#d7e0ea}
+.card>.bl:first-child{margin-top:0}
+.c2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blk{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pair{align-items:start}
+.tkr{display:inline-block;font:700 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(--bluebg);color:var(--blue);vertical-align:1px;flex:none}
+.tkr.mine{background:rgba(232,238,245,.1);color:var(--text)}
+.kicker.mk{margin:12px 0 0;font-size:10.5px}
+.lede{margin-top:8px;font-size:13.5px;color:#cdd7e2;line-height:1.45}
+
+/* expandable sections */
+details.x{border:0;padding:0}
+details.x>summary::before{display:none;content:none}
+details.morex{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+details.morex>summary{display:flex;align-items:center;gap:7px;padding:9px 0 3px;font-size:13px;font-weight:600;color:var(--blue)}
+details.morex>summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+details.morex[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+
+/* the call */
+.call{font-size:15.5px;font-weight:700;line-height:1.4;color:var(--text);letter-spacing:-.01em}
+.sided{margin-top:4px;font-size:12px;color:var(--muted)}
+.ovr{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.ovr b{color:#c9d4df;font-weight:600}
+.sugg{margin-top:12px;gap:8px}
+.card>.sugg:first-child{margin-top:0}
+.sg2{border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.sg2>summary{display:block;padding:0}
+.sgh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 11px;align-items:start;padding:10px 12px}
+.sgh .act{grid-column:1;grid-row:1/span 2}
+.sgh .l1{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.sgh .t{font-weight:800;font-size:15px}
+.sgh .tag{font:600 11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgh .r1{grid-column:2;grid-row:2;font-size:13px;color:#c5d0dc;line-height:1.4;font-weight:400}
+.sgh .chev{grid-column:3;grid-row:1/span 2;align-self:center;color:var(--dim);font-size:18px;transition:transform .15s}
+.sg2[open] .chev{transform:rotate(90deg)}
+.sgx{padding:0 12px 11px 81px}
+.sgx .bl{margin-top:0}
+.sgm{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* news */
+.nl{display:flex;flex-direction:column}
+.ni{padding:11px 0 12px 11px;border-bottom:1px solid var(--line);border-left:2px solid var(--line2)}
+.ni:first-child{padding-top:2px}
+.ni:last-child{border-bottom:0;padding-bottom:2px}
+.ni.good{border-left-color:var(--green)} .ni.bad{border-left-color:var(--red)}
+.ni-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);min-width:0}
+.ni-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tn{font:600 11px var(--mono);white-space:nowrap}
+.tn.good{color:var(--green)} .tn.bad{color:var(--red)}
+.ni-h{display:block;margin-top:6px;color:var(--text);font-weight:650;font-size:14.5px;line-height:1.35;letter-spacing:-.005em}
+a.ni-h:hover{text-decoration:underline}
+.ni .bl{margin-top:6px;gap:4px}
+.ni .bl li{font-size:13px;color:#b9c5d2}
+details.morex .nl .ni:first-child{padding-top:10px}
+
+/* coming up */
+.tl{display:flex;flex-direction:column}
+.tl-r{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl-r:first-child{padding-top:2px}
+.tl-r:last-child{border-bottom:0;padding-bottom:2px}
+.tl-t{font:600 11.5px var(--mono);color:var(--blue);line-height:1.4;padding-top:1px}
+.tl-e{font-weight:600;font-size:13.5px;line-height:1.35}
+.tl-w{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+details.morex .tl .tl-r:first-child{padding-top:10px}
+
+/* views */
+.view .bl{margin-top:8px}
+.view .bl li{font-size:13px}
+.mv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mvc{font:700 11px var(--mono);border-radius:7px;padding:3px 7px;background:var(--panel2);color:#c9d4df}
+.mvc.buy,.mvc.add{background:var(--greenbg);color:var(--green)}
+.mvc.sell,.mvc.trim{background:var(--redbg);color:var(--red)}
+
+/* deep dive and idea */
+.dd-h{display:flex;align-items:flex-start;gap:8px}
+.dd-h b{font-size:15px;line-height:1.35}
+.dd-h .tkr{margin-top:2px}
+.vd{margin-top:8px;font-size:13px;color:#d7e0ea;font-weight:600;line-height:1.4;padding:7px 10px;border-radius:9px;background:var(--bg2);border:1px solid var(--line)}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.mgrid>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+.mgrid .k{font-size:11px;color:var(--muted)}
+.mgrid .v{font:700 13.5px var(--mono)}
+.mgrid .n{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.srcl{display:flex;flex-direction:column;gap:7px;margin-top:8px;font-size:13px}
+.srcl a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* your money (this phone only) */
+.pf{padding:0 0 12px;border-bottom:1px solid var(--line)}
+.pf-top{display:flex;align-items:center;gap:8px}
+.pf-top .ib{width:30px;height:30px}
+.pf-v{font:800 30px var(--mono);letter-spacing:-.04em;margin-top:2px;line-height:1.15}
+.pf-l{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.pf-l .k{font-size:11.5px;color:var(--muted)}
+.pf-l .v{font:700 14px var(--mono);white-space:nowrap}
+.pf-l .pp{font-weight:600;font-size:12px;opacity:.85}
+.pf-l .lnk{font:600 13px Inter,sans-serif}
+.pf-n{font-size:11.5px;color:var(--dim);margin-top:6px}
+.pf-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px dashed var(--line2);border-radius:12px;background:var(--bg2)}
+.pf-tx b{display:block;font-size:13.5px}
+.pf-tx span{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}
+.pf-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--greenbg);color:var(--green);font:800 15px var(--mono);flex:none}
+.pf-cta .chev{margin-left:auto;color:var(--dim);font-size:20px}
+.hr-d{font:600 11.5px var(--mono);margin-top:3px}
+.mine-k{margin:2px 0 6px}
+.mine-kv{margin-bottom:10px}
+.kv .v.dim{color:var(--dim);font-weight:500}
+.simh{font-size:13.5px;color:#d7e0ea;margin-bottom:10px}
+
+/* edit sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet-card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-bottom:0;border-radius:18px 18px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 12px}
+.sheet-card h3{font-size:17px}
+.sheet-note{font-size:12.5px;color:var(--muted);margin:4px 0 14px;line-height:1.45}
+.pgrid{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.pgrid .ph{font-size:11px;color:var(--muted)}
+.pgrid .tk{font-weight:800}
+.pgrid input{width:100%;min-width:0;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:500 16px var(--mono)}
+.pgrid input:focus{outline:none;border-color:var(--blue)}
+.sheet-act{margin-top:16px;gap:8px}
+.sheet .btn{padding:10px 14px;font-size:14px}
+.btn.pri{background:var(--blue);color:#04101f;border-color:transparent}
+.btn.ghost{background:none;border-color:transparent;color:var(--red);padding-left:2px}
+body.noscroll{overflow:hidden}
+@media (min-width:641px){ .sheet{align-items:center} .sheet-card{border-radius:18px;border-bottom:1px solid var(--line2)} }
+
 /* bottom nav (phones) */
 .bnav{display:none}
 .ib{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);color:#c9d4df}
 
-@media (min-width:901px){ .hr-main{grid-template-columns:minmax(170px,1.2fr) 130px minmax(0,2.2fr) auto;gap:18px} .hr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:12px} .hr-stats .k{color:var(--muted);font-size:11px} .hr-more .kv{display:none} .spark{height:38px} }
+@media (min-width:901px){ .hr-main{grid-template-columns:minmax(170px,1.2fr) 130px minmax(0,2.2fr) auto;gap:18px} .hr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:12px} .hr-stats .k{color:var(--muted);font-size:11px} .hr-more .mkt-kv{display:none} .spark{height:38px} }
 @media (max-width:1180px){ .tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -229,7 +364,9 @@ details[open]>summary::before{transform:rotate(90deg)}
 }
 @media (max-width:640px){
   :root{--cp:14px}
-  .hero h1{font-size:20px}
+  .hero h1{font-size:17px}
+  .pf-v{font-size:28px}
+  .sgx{padding-left:12px}
   .snap{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--cp));padding:0 var(--cp)}
   .snap::-webkit-scrollbar{display:none}
   .snap .it{flex:none;min-width:116px}
@@ -410,14 +547,209 @@ var DATA = /*__STOCK_DATA__*/null;
     if (a) { state.brief = +a.getAttribute("data-brief"); renderToday(); go("today"); return; }
     var t = e.target.closest("[data-toggle-table]");
     if (t) { state.table = !state.table; renderSim(); drawCharts(); return; }
+    if (e.target.closest("[data-pos-edit]")) { openSheet(); return; }
+    if (e.target.closest("[data-pos-close]")) { closeSheet(); return; }
+    if (e.target.closest("[data-pos-clear]")) { writePos({}); closeSheet(); renderToday(); drawCharts(); return; }
+    if (e.target.closest("[data-mask]")) { MASK = !MASK; lsSet(MASK_KEY, MASK ? "1" : null); renderToday(); drawCharts(); return; }
     var hr = e.target.closest("[data-hr]");
     if (hr) { var row = hr.parentNode; row.classList.toggle("open"); hr.setAttribute("aria-expanded", row.classList.contains("open") ? "true" : "false"); }
   });
 
   // ---------- today
+  // text helpers: long text becomes short bullets, so nothing reads as a block on a phone
+  function sentences(text) {
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    var out = [];
+    if (!s) return out;
+    function push(x) {
+      x = x.trim().replace(/[.;,:]+$/, "").trim();
+      if (x) out.push(x.charAt(0).toUpperCase() + x.slice(1));
+    }
+    var re = /([.!?])(?=\s+["“(]?[A-Z0-9$])|;(?=\s)/g, m, start = 0;
+    while ((m = re.exec(s))) {
+      var before = s.slice(start, m.index);
+      if (m[1] === "." && /(?:\b(?:vs|Inc|Corp|Co|Ltd|St|Jr|Mr|Ms|Dr|No|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|approx|est|e\.g|i\.e|U\.S|U\.K)|(?:^|[\s(])[A-Z])$/.test(before)) continue;
+      push(before + (m[1] === "?" || m[1] === "!" ? m[1] : ""));
+      start = m.index + 1;
+    }
+    push(s.slice(start));
+    return out;
+  }
+  function pointsOf(list, text, max) {
+    var p = (list || []).filter(function (x) { return x && String(x).trim(); });
+    if (!p.length) p = sentences(text);
+    return max ? p.slice(0, max) : p;
+  }
+  function ul(items, cls) {
+    items = (items || []).filter(function (x) { return x && String(x).trim(); });
+    if (!items.length) return "";
+    return '<ul class="bl' + (cls ? " " + cls : "") + '">' + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function etDay(t) {
+    try { return new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }); }
+    catch (e) { return fdate(new Date(t).toISOString()); }
+  }
+  function whenShort(s) {
+    if (!s) return "";
+    var str = String(s), t = Date.parse(str);
+    if (/^\d{4}-\d{2}-\d{2}/.test(str) && isFinite(t)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str) || /T00:00(:00)?(\.0+)?Z?$/.test(str)) return fdate(str);
+      var hrs = (Date.now() - t) / 3600000;
+      return hrs >= 0 && hrs < 24 ? ago(str) : etDay(t);
+    }
+    return esc(str.length > 22 ? str.slice(0, 22) + "…" : str);
+  }
+  function block(title, sub, body, extra) {
+    return '<div class="blk"><div class="sec"><h2>' + esc(title) + "</h2>" + (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") + (extra || "") + '</div><div class="card">' + body + "</div></div>";
+  }
+  function pair(a, c) { return a && c ? '<div class="grid2 pair">' + a + c + "</div>" : (a || "") + (c || ""); }
+  function moreBox(label, inner) {
+    return inner ? '<details class="x morex"><summary>' + esc(label) + "</summary>" + inner + "</details>" : "";
+  }
+  function srcList(list) {
+    if (!list || !list.length) return "";
+    return '<div class="srcl">' + list.map(function (s) { return link(s.url, s.title || "link"); }).join("") + "</div>";
+  }
+
+  // your positions: kept only in this browser (localStorage); never in the page, the build or the database
+  var POS_KEY = "kd.pos.v1", MASK_KEY = "kd.mask.v1";
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function okTicker(t) { return /^[A-Z][A-Z0-9.\-]{0,9}$/.test(t || ""); }
+  function readPos() {
+    try {
+      var o = JSON.parse(lsGet(POS_KEY) || "null");
+      if (!o || !o.h || typeof o.h !== "object") return null;
+      var h = {}, n = 0;
+      Object.keys(o.h).forEach(function (t) {
+        var p = o.h[t] || {};
+        if (okTicker(t) && isNum(p.sh) && p.sh > 0) { h[t] = { sh: p.sh, cost: isNum(p.cost) && p.cost > 0 ? p.cost : null }; n++; }
+      });
+      return n ? { h: h, at: o.at || null } : null;
+    } catch (e) { return null; }
+  }
+  var POS = readPos();
+  var MASK = lsGet(MASK_KEY) === "1";
+  function numIn(v) {
+    var s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
+    if (!/^\d*\.?\d+$/.test(s)) return null;
+    var x = parseFloat(s);
+    return isFinite(x) && x > 0 && x < 1e8 ? x : null;
+  }
+  function writePos(h) {
+    POS = Object.keys(h).length ? { h: h, at: new Date().toISOString() } : null;
+    return lsSet(POS_KEY, POS ? JSON.stringify(POS) : null);
+  }
+  (function importFromHash() {
+    // a private one-tap setup link: .../stocks/#pos=BIP:23,GFI:44@36.10 (the part after # never reaches the server)
+    var m = /(?:^#|&)pos=([^&]*)/.exec(location.hash || "");
+    if (!m) return;
+    var raw = "";
+    try { raw = decodeURIComponent(m[1]); } catch (e) { raw = m[1]; }
+    var h = {}, got = 0;
+    if (POS) Object.keys(POS.h).forEach(function (t) { h[t] = { sh: POS.h[t].sh, cost: POS.h[t].cost }; });
+    raw.split(/[,;]/).forEach(function (part) {
+      var mm = /^\s*([A-Za-z][A-Za-z0-9.\-]{0,9})\s*:\s*([\d.]+)\s*(?:@\s*\$?([\d.]+))?\s*$/.exec(part);
+      if (!mm) return;
+      var t = mm[1].toUpperCase(), sh = numIn(mm[2]), c = mm[3] ? numIn(mm[3]) : null;
+      if (!sh || !okTicker(t)) return;
+      h[t] = { sh: sh, cost: c || (h[t] && h[t].cost) || null };
+      got++;
+    });
+    if (got) writePos(h);
+    try { history.replaceState(null, "", location.pathname + location.search + "#today"); } catch (e) { location.hash = "today"; }
+  })();
+  function usd(x, signed) {
+    if (!isNum(x)) return "–";
+    var sign = signed ? (x > 0 ? "+" : x < 0 ? "−" : "") : (x < 0 ? "−" : "");
+    if (MASK) return sign + "$•••";
+    return sign + "$" + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function shares(x) { return MASK ? "•••" : (Math.round(x * 10000) / 10000).toLocaleString("en-US", { maximumFractionDigits: 4 }); }
+  function posFor(it) {
+    if (!POS || !POS.h[it.t]) return null;
+    var p = POS.h[it.t], m = it.m || {}, r = it.r || {};
+    var px = isNum(m.last) ? m.last : r.price, day = isNum(m.day_pct) ? m.day_pct : r.day_pct;
+    if (!isNum(px)) return null;
+    var val = p.sh * px;
+    return { sh: p.sh, cost: p.cost, val: val, day: isNum(day) ? val - val / (1 + day / 100) : null,
+      tot: p.cost ? p.sh * (px - p.cost) : null, totPct: p.cost ? (px / p.cost - 1) * 100 : null };
+  }
+  function portfolio(items) {
+    var out = { by: {}, n: 0, val: 0, day: 0, dayOk: false, tot: 0, cost: 0, totN: 0 };
+    items.forEach(function (it) {
+      var p = posFor(it);
+      if (!p) return;
+      out.by[it.t] = p; out.n++; out.val += p.val;
+      if (isNum(p.day)) { out.day += p.day; out.dayOk = true; }
+      if (isNum(p.tot)) { out.tot += p.tot; out.cost += p.sh * p.cost; out.totN++; }
+    });
+    Object.keys(out.by).forEach(function (t) { out.by[t].w = out.val ? out.by[t].val / out.val * 100 : null; });
+    return out;
+  }
+  var SVG = function (d) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var IC_EYE = SVG('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+  var IC_EYE_OFF = SVG('<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
+  var IC_PEN = SVG('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
+  function pfHtml(pf, items) {
+    if (!pf.n) {
+      return '<button class="pf-cta" data-pos-edit="1"><span class="pf-ic">$</span><span class="pf-tx"><b>See your dollar gain/loss</b><span>Add your shares once. Saved on this phone only, never published.</span></span><span class="chev">›</span></button>';
+    }
+    var dayPct = pf.dayOk && pf.val - pf.day ? pf.day / (pf.val - pf.day) * 100 : null;
+    var totPct = pf.totN && pf.cost ? pf.tot / pf.cost * 100 : null;
+    var noCost = items.filter(function (it) { return pf.by[it.t] && !pf.by[it.t].cost; }).length;
+    return '<div class="pf"><div class="pf-top"><span class="kicker">Your money · this phone only</span><span class="spacer"></span>' +
+      '<button class="ib" data-mask="1" aria-label="' + (MASK ? "Show amounts" : "Hide amounts") + '">' + (MASK ? IC_EYE_OFF : IC_EYE) + "</button>" +
+      '<button class="ib" data-pos-edit="1" aria-label="Edit your shares">' + IC_PEN + "</button></div>" +
+      '<div class="pf-v">' + usd(pf.val) + "</div>" +
+      '<div class="pf-l"><div><div class="k">Today</div><div class="v ' + sgn(pf.day) + '">' + (pf.dayOk ? usd(pf.day, true) + ' <span class="pp">' + pct(dayPct) + "</span>" : "–") + "</div></div>" +
+      '<div><div class="k">Total gain/loss</div>' + (pf.totN ? '<div class="v ' + sgn(pf.tot) + '">' + usd(pf.tot, true) + ' <span class="pp">' + pct(totPct) + "</span></div>" : '<button class="v lnk" data-pos-edit="1">Add your avg cost</button>') + "</div></div>" +
+      (pf.totN && noCost ? '<p class="pf-n">Total covers ' + pf.totN + " of " + pf.n + " holdings. Add the other average costs to include them.</p>" : "") +
+      "</div>";
+  }
+  function openSheet() {
+    var items = holdingItems(BRIEFS[0], true);
+    var ts = items.map(function (it) { return it.t; }).filter(okTicker);
+    if (POS) Object.keys(POS.h).forEach(function (t) { if (ts.indexOf(t) < 0) ts.push(t); });
+    var el = document.getElementById("possheet");
+    if (!el) { el = document.createElement("div"); el.id = "possheet"; el.className = "sheet"; document.body.appendChild(el); }
+    el.innerHTML = '<div class="sheet-bg" data-pos-close="1"></div><form class="sheet-card" id="posform" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="possheet-h">' +
+      '<div class="grab"></div><h3 id="possheet-h">Your shares</h3>' +
+      '<p class="sheet-note">Saved only in this browser on this phone, so this page can show your dollar gain/loss. Nothing is sent or published. Average cost is optional and only needed for total gain/loss.</p>' +
+      '<div class="pgrid"><div class="ph">Ticker</div><div class="ph">Shares</div><div class="ph">Avg cost ($)</div>' +
+      ts.map(function (t) {
+        var p = (POS && POS.h[t]) || {};
+        return '<div class="tk">' + esc(t) + '</div><input name="sh-' + esc(t) + '" inputmode="decimal" placeholder="0" value="' + esc(p.sh || "") + '" aria-label="' + esc(t) + ' shares">' +
+          '<input name="c-' + esc(t) + '" inputmode="decimal" placeholder="optional" value="' + esc(p.cost || "") + '" aria-label="' + esc(t) + ' average cost">';
+      }).join("") + "</div>" +
+      '<div class="row sheet-act">' + (POS ? '<button type="button" class="btn ghost" data-pos-clear="1">Clear all</button>' : "") +
+      '<span class="spacer"></span><button type="button" class="btn" data-pos-close="1">Cancel</button><button type="submit" class="btn pri">Save</button></div></form>';
+    el.hidden = false;
+    document.body.classList.add("noscroll");
+    var f = document.getElementById("posform");
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var h = {};
+      ts.forEach(function (t) {
+        var sh = numIn(f.elements["sh-" + t].value), c = numIn(f.elements["c-" + t].value);
+        if (sh) h[t] = { sh: sh, cost: c };
+      });
+      writePos(h);
+      closeSheet();
+      renderToday(); drawCharts();
+    });
+  }
+  function closeSheet() {
+    var el = document.getElementById("possheet");
+    if (el) { el.hidden = true; el.innerHTML = ""; }
+    document.body.classList.remove("noscroll");
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
   function suggestionsHtml(b) {
     var list = b.suggestions || [];
-    if (!list.length) return '<p class="empty">No suggestions in this brief. Doing nothing is a valid call.</p>';
+    if (!list.length) return '<p class="empty">No moves today. Doing nothing is a valid call.</p>';
     return '<div class="sugg">' + list.map(function (s) {
       var a = String(s.action || "").toLowerCase();
       var simLine = "";
@@ -429,18 +761,42 @@ var DATA = /*__STOCK_DATA__*/null;
       }
       var st = s.setup_id && bySetup(s.setup_id);
       if (st) simLine = "Setup " + (STATUS[st.status] ? STATUS[st.status][0].toLowerCase() : st.status) + (isNum(st.result_r) ? " (" + rr(st.result_r) + ")" : "") + (st.sim ? ", traded in the sim" : ", graded only");
-      return '<div class="sg"><span class="act ' + esc(a) + '">' + esc(s.action || "") + '</span>' +
-        '<div><span class="t">' + esc(s.ticker || "") + "</span> " + '<span class="dim" style="font-size:12px">' + (s.type === "short_term" ? "Short-term" : s.type === "long_term" ? "Long-term" : esc(s.type || "")) + (s.confidence ? " · " + esc(s.confidence) + " confidence" : "") + "</span></div>" +
-        '<div class="r">' + esc(s.reason || "") + "</div>" +
-        (simLine ? '<div class="s">' + esc(simLine) + "</div>" : "") + "</div>";
+      var rs = sentences(s.reason);
+      var tags = [s.type === "short_term" ? "Short-term" : s.type === "long_term" ? "Long-term" : s.type, isNum(s.size_pct_of_book) ? s.size_pct_of_book + "% of book" : ""].filter(Boolean).join(" · ");
+      var meta = [s.confidence ? cap(s.confidence) + " confidence" : "", s.from_view && s.from_view !== "judge" ? "from the " + s.from_view + " view" : ""].filter(Boolean).join(" · ");
+      var extra = ul(rs.slice(1), "sm") + (meta ? '<p class="sgm">' + esc(meta) + "</p>" : "") + (simLine ? '<p class="sgm">' + esc(simLine) + "</p>" : "");
+      return '<details class="x sg2"><summary><div class="sgh"><span class="act ' + esc(a) + '">' + esc(s.action || "") + "</span>" +
+        '<span class="l1"><span class="t">' + esc(s.ticker || "") + '</span><span class="tag">' + esc(tags) + "</span></span>" +
+        (extra ? '<span class="chev">›</span>' : "") + '<span class="r1 c2">' + esc(rs[0] || "") + "</span></div></summary>" +
+        (extra ? '<div class="sgx">' + extra + "</div>" : "") + "</details>";
     }).join("") + "</div>";
+  }
+  function viewName(b, k) {
+    if (/mixed/i.test(k || "")) return "a mix of the views";
+    for (var i = 0; i < (b.views || []).length; i++) if (b.views[i].book === k) return b.views[i].name || cap(k);
+    return cap(k);
+  }
+  function callHtml(b) {
+    var j = b.judge || {};
+    if (!(b.suggestions || []).length && !j.summary && b.backfilled) return "";
+    var js = sentences(j.summary);
+    var why = js.slice(1).concat((j.points || []).length ? j.points : sentences(j.why));
+    var body = (js[0] ? '<p class="call">' + esc(js[0]) + "</p>" : "") +
+      (j.sided_with && !/^none$/i.test(j.sided_with) ? '<p class="sided">Sided with ' + esc(viewName(b, j.sided_with)) + "</p>" : "") +
+      suggestionsHtml(b) +
+      moreBox("Why this call", ul(why) + (j.overruled ? '<p class="ovr"><b>Overruled:</b> ' + esc(j.overruled) + "</p>" : ""));
+    return block("The call", "paper only", body);
   }
   function viewsHtml(b) {
     return '<div class="views">' + (b.views || []).map(function (v) {
       var lens = lensOf(v.book);
-      return '<div class="view"><div class="row"><b>' + esc(v.name || v.book) + "</b>" + (v.stance ? '<span class="badge">' + esc(v.stance) + "</span>" : "") + '<span class="spacer"></span>' + (lens && isNum(lens.ret_pct) && SIM && SIM.sessions ? '<span class="dim" style="font-size:12px">book ' + pct(lens.ret_pct) + "</span>" : "") + "</div>" +
-        (v.summary ? '<p style="margin-top:6px;font-size:13px;color:#c5d0dc">' + esc(v.summary) + "</p>" : "") +
-        ((v.suggestions || []).length ? '<ul>' + v.suggestions.map(function (x) { return "<li><b>" + esc(String(x.action || "").toUpperCase() + " " + (x.ticker || "")) + "</b> " + esc(x.reason || "") + "</li>"; }).join("") + "</ul>" : '<p class="dim" style="font-size:12.5px;margin-top:6px">No moves.</p>') + "</div>";
+      var moves = (v.suggestions || []).map(function (x) {
+        var a = String(x.action || "").toLowerCase();
+        return '<span class="mvc ' + esc(a) + '">' + esc(String(x.action || "").toUpperCase() + " " + (x.ticker || "") + (isNum(x.size_pct_of_book) ? " " + x.size_pct_of_book + "%" : "")) + "</span>";
+      }).join("");
+      return '<div class="view"><div class="row"><b>' + esc(v.name || v.book) + "</b>" + (v.stance ? '<span class="badge ' + badgeTone(v.stance) + '">' + esc(v.stance) + "</span>" : "") + '<span class="spacer"></span>' +
+        (lens && isNum(lens.ret_pct) && SIM && SIM.sessions ? '<span class="dim" style="font-size:12px">book ' + pct(lens.ret_pct) + "</span>" : "") + "</div>" +
+        ul(pointsOf(v.points, v.summary, 3)) + '<div class="mv">' + (moves || '<span class="dim" style="font-size:12px">No moves</span>') + "</div></div>";
     }).join("") + "</div>";
   }
   function lensOf(k) {
@@ -483,34 +839,41 @@ var DATA = /*__STOCK_DATA__*/null;
     }
     return rows.map(function (r) { return { t: r.ticker, name: r.name, m: null, r: r }; });
   }
-  function holdingsHtml(b, latest) {
-    var items = holdingItems(b, latest);
+  function holdingsHtml(items, pf) {
     if (!items.length) return '<p class="empty">No holdings in this brief.</p>';
-    return '<div class="hl">' + items.map(function (it, i) {
-      var m = it.m || {}, r = it.r || {};
+    pf = pf || { by: {} };
+    return '<div class="hl">' + items.map(function (it) {
+      var m = it.m || {}, r = it.r || {}, pp = pf.by[it.t];
       var px = isNum(m.last) ? m.last : r.price;
       var day = isNum(m.day_pct) ? m.day_pct : r.day_pct;
       var f = function (k) { return isNum(m[k]) ? m[k] : r[k]; };
       var tone = thesisTone(r.thesis);
       var stats = [["5D", f("r5d_pct")], ["1M", f("r1m_pct")], ["YTD", f("ytd_pct")], ["vs 200d", f("vs200_pct")]];
-      var statHtml = stats.map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v ' + sgn(x[1]) + '">' + pct(x[1], x[0] === "vs 200d" ? 1 : 1) + "</div></div>"; }).join("");
+      var statHtml = stats.map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v ' + sgn(x[1]) + '">' + pct(x[1], 1) + "</div></div>"; }).join("");
       var pos52 = f("range52_pos_pct");
       var rng = isNum(pos52) ? '<div class="rng"><div class="cap"><span>52-week range</span><span>' + Math.round(pos52) + "% of the way up</span></div>" +
         '<div class="bar"><span class="dot" style="left:' + Math.max(0, Math.min(100, pos52)) + '%"></span></div>' +
         (isNum(m.lo52) ? '<div class="lab"><span>' + money(m.lo52) + "</span><span>" + money(m.hi52) + "</span></div>" : "") + "</div>" : "";
       var more = [];
+      if (isNum(px) && isNum(day)) { var ch = px - px / (1 + day / 100); more.push("Today " + (ch > 0 ? "+" : ch < 0 ? "−" : "") + "$" + Math.abs(ch).toFixed(2) + " a share"); }
       if (isNum(r.premarket_pct)) more.push("Pre-market " + pct(r.premarket_pct));
       if (isNum(f("vs50_pct"))) more.push("vs 50-day " + pct(f("vs50_pct"), 1));
       if (r.next_earnings) more.push("Earnings " + r.next_earnings);
       if (r.dividend) more.push(r.dividend);
-      var thz = (r.thesis ? '<div class="row">' + thesisBadge(r.thesis) + (r.thesis_reason ? '<span>' + esc(r.thesis_reason) + "</span>" : "") + "</div>" : "") +
+      var mine = pp ? '<div class="kicker mine-k">Your position</div><div class="kv mine-kv">' + [
+        ["Shares", shares(pp.sh), ""], ["Value", usd(pp.val), ""], ["Today", usd(pp.day, true), sgn(pp.day)],
+        ["Total", pp.cost ? usd(pp.tot, true) : "add cost", pp.cost ? sgn(pp.tot) : "dim"],
+        ["Avg cost", pp.cost ? usd(pp.cost) : "–", ""], ["Return", pp.cost ? pct(pp.totPct, 1) : "–", pp.cost ? sgn(pp.totPct) : ""],
+        ["Weight", isNum(pp.w) ? pp.w.toFixed(1) + "%" : "–", ""]
+      ].map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v ' + x[2] + '">' + x[1] + "</div></div>"; }).join("") + "</div>" : "";
+      var thz = (r.thesis ? '<div class="row">' + thesisBadge(r.thesis) + (r.thesis_reason ? "<span>" + esc(r.thesis_reason) + "</span>" : "") + "</div>" : "") +
         (r.news ? "<div>" + esc(r.news) + "</div>" : "") + (more.length ? '<div class="dim" style="font-size:12px">' + more.map(esc).join(" · ") + "</div>" : "");
       return '<div class="hr"><button class="hr-main" data-hr="1" aria-expanded="false">' +
         '<div class="hr-id"><div class="hr-t">' + esc(it.t) + (tone ? '<span class="tdot ' + tone + '" title="Thesis: ' + esc(r.thesis) + '"></span>' : "") + '</div><div class="hr-n">' + esc(it.name || "") + "</div></div>" +
-        (it.m && (it.m.spark || []).length > 1 ? sparkSvg(it.m.spark, 120, 38) : '<span></span>') +
+        (it.m && (it.m.spark || []).length > 1 ? sparkSvg(it.m.spark, 120, 38) : "<span></span>") +
         '<div class="hr-stats">' + stats.map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="num ' + sgn(x[1]) + '">' + pct(x[1], 1) + "</div></div>"; }).join("") + "</div>" +
-        '<div class="hr-px"><div class="p">' + money(px) + "</div>" + dayPill(day) + "</div></button>" +
-        '<div class="hr-more"><div class="kv">' + statHtml + "</div>" + rng + (thz ? '<div class="thz">' + thz + "</div>" : "") + "</div></div>";
+        '<div class="hr-px"><div class="p">' + money(px) + "</div>" + dayPill(day) + (pp && isNum(pp.day) ? '<div class="hr-d ' + sgn(pp.day) + '">' + usd(pp.day, true) + "</div>" : "") + "</div></button>" +
+        '<div class="hr-more">' + mine + '<div class="kv mkt-kv">' + statHtml + "</div>" + rng + (thz ? '<div class="thz">' + thz + "</div>" : "") + "</div></div>";
     }).join("") + "</div>";
   }
   function watchHtml() {
@@ -525,50 +888,83 @@ var DATA = /*__STOCK_DATA__*/null;
   function pricesLabel(latest, b) {
     var M = D.market || {}, ks = Object.keys(M);
     if (latest && ks.length) {
-      var m = M[(D.holdings[0] || {}).ticker] || M[ks[0]];
+      var m = M[((D.holdings || [])[0] || {}).ticker] || M[ks[0]];
       return m.live && m.live_time ? "Prices as of " + etTime(m.live_time) : "Prices at the " + fdate(m.asof) + " close";
     }
     return b && b.holdings_price_label ? "Prices: " + b.holdings_price_label : "";
   }
+  function holdingsSection(b, latest) {
+    var items = holdingItems(b, latest);
+    var pf = latest ? portfolio(items) : { by: {}, n: 0 };
+    return '<div class="sec"><h2>Your holdings</h2><span class="sub">' + esc(pricesLabel(latest, b)) + "</span></div>" +
+      '<div class="card">' + (latest && items.length ? pfHtml(pf, items) : "") + holdingsHtml(items, pf) + (latest ? watchHtml() : "") + "</div>";
+  }
   function catalystsHtml(b) {
     var c = b.catalysts || [];
-    if (!c.length) return '<p class="empty">No dated catalysts listed.</p>';
-    return '<div class="list">' + c.map(function (x) {
-      return '<div class="li"><div class="h"><span class="when">' + esc(x.time || "") + "</span> " + esc(x.event || "") + "</div>" + (x.why ? '<div class="d">' + esc(x.why) + "</div>" : "") + "</div>";
-    }).join("") + "</div>";
+    if (!c.length) return "";
+    var row = function (x) {
+      var ws = sentences(x.why);
+      return '<div class="tl-r"><div class="tl-t">' + esc(String(x.time || "").replace(/\s*ET$/i, "")) + "</div><div>" +
+        '<div class="tl-e">' + esc(x.event || "") + (x.ticker ? ' <span class="tkr">' + esc(x.ticker) + "</span>" : "") + "</div>" +
+        (ws.length ? '<div class="tl-w c2">' + esc(ws[0]) + "</div>" : "") + "</div></div>";
+    };
+    return '<div class="tl">' + c.slice(0, 5).map(row).join("") + "</div>" +
+      (c.length > 5 ? moreBox((c.length - 5) + " more", '<div class="tl">' + c.slice(5).map(row).join("") + "</div>") : "");
   }
   function newsHtml(b) {
     var n = b.news || [];
-    if (!n.length) return '<p class="empty">No news items in this brief.</p>';
-    return '<div class="list">' + n.map(function (x) {
-      return '<div class="li"><div class="h">' + (x.ticker ? '<span class="badge info">' + esc(x.ticker) + "</span> " : "") + link(x.url, x.headline || "") + "</div>" +
-        '<div class="d">' + esc(x.summary || "") + (x.source ? ' <span class="dim">· ' + esc(x.source) + (x.published ? ", " + esc(x.published) : "") + "</span>" : "") + "</div></div>";
-    }).join("") + "</div>";
+    if (!n.length) return "";
+    var mine = {};
+    (D.holdings || []).forEach(function (h) { mine[h.ticker] = 1; });
+    (b.holdings || []).forEach(function (h) { mine[h.ticker] = 1; });
+    n = n.map(function (x, i) { return { x: x, i: i, o: mine[x.ticker] ? 0 : 1 }; })
+      .sort(function (a, c) { return a.o - c.o || a.i - c.i; }).map(function (o) { return o.x; });
+    var item = function (x) {
+      var tone = x.tone === "good" || x.tone === "bad" ? x.tone : "";
+      var when = x.published ? whenShort(x.published) : "";
+      var head = x.url && /^https:\/\//.test(x.url)
+        ? '<a class="ni-h" href="' + esc(x.url) + '" target="_blank" rel="noopener nofollow noreferrer">' + esc(x.headline || "") + "</a>"
+        : '<div class="ni-h">' + esc(x.headline || "") + "</div>";
+      return '<article class="ni ' + tone + '"><div class="ni-top">' + (x.ticker ? '<span class="tkr' + (mine[x.ticker] ? " mine" : "") + '">' + esc(x.ticker) + "</span>" : "") +
+        (tone ? '<span class="tn ' + tone + '">' + (tone === "good" ? "▲ Positive" : "▼ Negative") + "</span>" : "") +
+        '<span class="spacer"></span><span class="ni-s">' + esc(x.source || "") + (when ? (x.source ? " · " : "") + when : "") + "</span></div>" +
+        head + ul(pointsOf(x.points, x.summary, 2)) + "</article>";
+    };
+    return '<div class="nl">' + n.slice(0, 4).map(item).join("") + "</div>" +
+      (n.length > 4 ? moreBox((n.length - 4) + " more " + (n.length - 4 === 1 ? "story" : "stories"), '<div class="nl">' + n.slice(4).map(item).join("") + "</div>") : "");
+  }
+  function verdictHtml(v) {
+    if (!v) return "";
+    return v.length <= 26 ? '<div style="margin-top:8px">' + thesisBadge(v) + "</div>" : '<p class="vd c2">' + esc(v) + "</p>";
   }
   function deepHtml(b) {
     var d = b.deep_dive;
-    if (!d || !(d.summary || (d.points || []).length)) return d && d.ticker ? '<p class="empty">Deep dive on ' + esc(d.ticker) + " (details not saved for this day).</p>" : '<p class="empty">No deep dive in this brief.</p>';
-    var h = '<div class="row"><b>' + esc(d.title || d.ticker) + "</b>" + (d.verdict ? thesisBadge(d.verdict) : "") + "</div>";
-    if (d.summary) h += '<p style="margin-top:6px">' + esc(d.summary) + "</p>";
-    if ((d.points || []).length) h += '<ul style="margin-top:8px">' + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
-    if ((d.metrics || []).length) h += '<div class="snap" style="margin-top:10px">' + d.metrics.map(function (m) { return '<div class="it"><div class="k">' + esc(m.name) + '</div><div class="v" style="font-size:13.5px">' + esc(m.value) + "</div>" + (m.note ? '<div class="c dim">' + esc(m.note) + "</div>" : "") + "</div>"; }).join("") + "</div>";
-    if ((d.bull || []).length || (d.bear || []).length) {
-      h += '<div class="grid2" style="margin-top:10px;gap:10px"><div><div class="kicker pos">Bull case</div><ul>' + (d.bull || []).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") +
-        '</ul></div><div><div class="kicker neg">Bear case</div><ul>' + (d.bear || []).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div></div>";
-    }
-    if (d.what_changes) h += '<p class="mut" style="margin-top:8px;font-size:13px">What would change the view: ' + esc(d.what_changes) + "</p>";
-    return h + srcs(d.sources);
+    var ss = sentences(d.summary), pts = d.points || [];
+    var top = pts.length ? pts.slice(0, 3) : ss.slice(0, 3);
+    var more = "";
+    if (pts.length && ss.length) more += '<div class="kicker mk">Summary</div>' + ul(ss);
+    var rest = pts.length ? pts.slice(3) : ss.slice(3);
+    if (rest.length) more += (pts.length ? '<div class="kicker mk">More points</div>' : "") + ul(rest);
+    if ((d.metrics || []).length) more += '<div class="kicker mk">Key numbers</div><div class="mgrid">' + d.metrics.map(function (m) { return '<div><div class="k">' + esc(m.name) + '</div><div class="v">' + esc(m.value) + "</div>" + (m.note ? '<div class="n">' + esc(m.note) + "</div>" : "") + "</div>"; }).join("") + "</div>";
+    if ((d.bull || []).length) more += '<div class="kicker mk pos">Bull case</div>' + ul(d.bull, "g");
+    if ((d.bear || []).length) more += '<div class="kicker mk neg">Bear case</div>' + ul(d.bear, "r");
+    if (d.what_changes) more += '<div class="kicker mk">What would change the view</div>' + ul(sentences(d.what_changes), "b");
+    if ((d.sources || []).length) more += '<div class="kicker mk">Sources</div>' + srcList(d.sources);
+    return '<div class="dd-h">' + (d.ticker ? '<span class="tkr">' + esc(d.ticker) + "</span>" : "") + '<b class="c2">' + esc(d.title || d.ticker || "") + "</b></div>" +
+      verdictHtml(d.verdict) + ul(top) + moreBox("Read more", more);
   }
   function ideaHtml(b) {
     var i = b.idea;
-    if (!i || !(i.summary || (i.why || []).length)) return i && i.ticker ? '<p class="empty">Idea to study: ' + esc(i.name || i.ticker) + " (" + esc(i.ticker) + ").</p>" : '<p class="empty">No new idea in this brief.</p>';
-    var h = '<div class="row"><b>' + esc(i.name || i.ticker) + '</b><span class="badge info">' + esc(i.ticker || "") + "</span>" + (i.verdict ? '<span class="badge">' + esc(i.verdict) + "</span>" : "") + "</div>";
-    if (i.summary) h += '<p style="margin-top:6px">' + esc(i.summary) + "</p>";
-    if ((i.why || []).length) h += '<div class="kicker pos" style="margin-top:8px">Why</div><ul>' + i.why.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
-    if ((i.risks || []).length) h += '<div class="kicker neg" style="margin-top:8px">Risks</div><ul>' + i.risks.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
-    if (i.overlap) h += '<p class="mut" style="margin-top:8px;font-size:13px">Overlap with what you own: ' + esc(i.overlap) + "</p>";
-    if (i.next_research) h += '<p class="mut" style="margin-top:4px;font-size:13px">Next to check: ' + esc(i.next_research) + "</p>";
-    return h;
+    var ss = sentences(i.summary);
+    var more = "";
+    if (ss.length > 1) more += ul(ss.slice(1));
+    if ((i.risks || []).length) more += '<div class="kicker mk neg">Risks</div>' + ul(i.risks, "r");
+    if (i.overlap) more += '<div class="kicker mk">Overlap with what you own</div>' + ul(sentences(i.overlap));
+    if (i.next_research) more += '<div class="kicker mk">Next to check</div>' + ul(sentences(i.next_research));
+    return '<div class="dd-h">' + (i.ticker ? '<span class="tkr">' + esc(i.ticker) + "</span>" : "") + '<b class="c2">' + esc(i.name || i.ticker || "") + "</b></div>" +
+      verdictHtml(i.verdict) + (ss.length ? '<p class="lede">' + esc(ss[0]) + "</p>" : "") +
+      ((i.why || []).length ? '<div class="kicker mk pos">Why it could fit</div>' + ul(i.why.slice(0, 3), "g") : "") +
+      moreBox("Read more", (i.why || []).length > 3 ? ul(i.why.slice(3), "g") + more : more);
   }
   function simCard() {
     if (!SIM || !SIM.metrics) return "";
@@ -580,46 +976,49 @@ var DATA = /*__STOCK_DATA__*/null;
       return '<div><div class="k"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + '</div><div class="v ' + sgn(x.ret_pct) + '">' + pct(isNum(x.ret_pct) ? x.ret_pct : 0) + "</div></div>";
     }).join("");
     return '<div class="sec"><h2>Paper sim</h2><span class="sub">calls vs doing nothing vs VOO</span><span class="spacer"></span><button class="lnk" data-tab="sim">Details</button></div>' +
-      '<div class="card"><p style="font-size:13.5px;color:#d7e0ea;margin-bottom:10px">' + esc(head) + '</p><div class="mini">' + mini + '</div><div class="chart" id="chart-today"></div></div>';
+      '<div class="card"><p class="simh">' + esc(head) + '</p><div class="mini">' + mini + '</div><div class="chart" id="chart-today"></div></div>';
+  }
+  function heroHtml(b) {
+    var upd = b.updated_at || b.created_at;
+    var hs = sentences(b.headline || "");
+    if (hs.length === 1 && hs[0].length > 120) {
+      var cl = hs[0].split(/,\s+(?:and\s+)?/);
+      if (cl.length > 1 && cl.every(function (c) { return c.split(/\s+/).length >= 3; })) hs = cl.map(cap);
+    }
+    var head = hs[0] || (b.takeaways || [])[0] || "Daily brief";
+    var takes = [];
+    hs.slice(1).concat(b.takeaways || []).forEach(function (t) {
+      if (!t || t === head || t === b.headline) return;
+      var ts = String(t).length > 150 ? sentences(t) : [t];
+      ts.forEach(function (x) { if (takes.length < 6) takes.push(x); });
+    });
+    var opts = BRIEFS.map(function (x, i) { return '<option value="' + i + '"' + (i === state.brief ? " selected" : "") + ">" + fdate(x.date, true) + "</option>"; }).join("");
+    return '<div class="card hero"><div class="row"><span class="kicker">Today\'s read</span>' + (b.market_tone ? '<span class="badge ' + badgeTone(b.market_tone) + '">' + esc(b.market_tone) + "</span>" : "") +
+      (b.backfilled ? '<span class="badge">From the old email</span>' : "") + '<span class="spacer"></span><select id="briefsel" aria-label="Choose a day">' + opts + "</select></div>" +
+      "<h1>" + esc(head) + "</h1>" + ul(takes, "take") +
+      '<div class="meta">' + fdate(b.date, true) + (upd ? " · updated " + esc(etTime(upd)) : "") + "</div></div>";
   }
   function renderToday() {
     var el = document.getElementById("tab-today");
-    if (!BRIEFS.length) { el.innerHTML = '<div class="card hero"><h1>No brief yet</h1><p class="mut">The first daily brief lands here after the morning run.</p></div><div class="sec"><h2>Your holdings</h2></div><div class="card">' + holdingsHtml(null, true) + watchHtml() + "</div>" + simCard(); return; }
+    if (!BRIEFS.length) { el.innerHTML = holdingsSection(null, true) + '<div class="card hero"><h1>No brief yet</h1><p class="mut">The first daily brief lands here after the morning run.</p></div>' + simCard(); return; }
     var b = BRIEFS[state.brief] || BRIEFS[0];
-    var upd = b.updated_at || b.created_at;
-    var head = b.headline || (b.takeaways || [])[0] || "Daily brief";
-    var takes = (b.takeaways || []).filter(function (t) { return t !== head; });
-    var opts = BRIEFS.map(function (x, i) { return '<option value="' + i + '"' + (i === state.brief ? " selected" : "") + ">" + fdate(x.date, true) + "</option>"; }).join("");
-    var h = '<div class="card hero"><div class="row"><span class="kicker">Daily brief</span>' + (b.market_tone ? '<span class="badge ' + badgeTone(b.market_tone) + '">' + esc(b.market_tone) + "</span>" : "") +
-      (b.backfilled ? '<span class="badge">From the old email</span>' : "") + '<span class="spacer"></span><select id="briefsel" aria-label="Choose a day">' + opts + "</select></div>" +
-      "<h1>" + esc(head) + "</h1>" + (takes.length ? '<ul class="take">' + takes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
-      '<div class="meta">' + fdate(b.date, true) + (b.holdings_price_label ? " · prices: " + esc(b.holdings_price_label) : "") + (upd ? " · updated " + esc(etTime(upd)) : "") + "</div></div>";
     var latest = state.brief === 0;
-    h += '<div class="sec"><h2>Your holdings</h2><span class="sub">' + esc(pricesLabel(latest, b)) + "</span></div>" +
-      '<div class="card">' + holdingsHtml(b, latest) + (latest ? watchHtml() : "") + "</div>";
+    var h = holdingsSection(b, latest) + heroHtml(b) + callHtml(b);
     if (latest) h += simCard();
-    var judge = b.judge && b.judge.summary ? '<p style="margin-bottom:10px;color:#d7e0ea">' + esc(b.judge.summary) + (b.judge.why ? ' <span class="mut">' + esc(b.judge.why) + "</span>" : "") + "</p>" : "";
-    if ((b.suggestions || []).length || judge || !b.backfilled)
-      h += '<div class="sec"><h2>The call</h2><span class="sub">paper only</span></div><div class="card">' + judge + suggestionsHtml(b) + "</div>";
-    if ((b.views || []).length) h += '<div class="sec"><h2>Three views</h2><span class="sub">each runs its own paper book</span></div><div class="card">' + viewsHtml(b) + "</div>";
-    if ((b.snapshot || []).length) h += '<div class="sec"><h2>Market</h2></div><div class="card">' + snapshotHtml(b) + "</div>";
-    var pairs = [];
-    if ((b.catalysts || []).length) pairs.push(["Coming up", catalystsHtml(b)]);
-    if ((b.news || []).length) pairs.push(["News", newsHtml(b)]);
+    var news = newsHtml(b), cat = catalystsHtml(b);
+    h += pair(news ? block("News", "your stocks first", news) : "", cat ? block("Coming up", "times in ET", cat) : "");
+    if ((b.views || []).length) h += block("Three views", "each runs its own paper book", viewsHtml(b));
+    if ((b.snapshot || []).length) h += block("Market", "", snapshotHtml(b));
     var d = b.deep_dive, i = b.idea;
-    if (d && (d.summary || (d.points || []).length)) pairs.push(["Deep dive", deepHtml(b)]);
-    if (i && (i.summary || (i.why || []).length)) pairs.push(["Idea to study", ideaHtml(b)]);
-    for (var pi = 0; pi < pairs.length; pi += 2) {
-      var two = pairs.slice(pi, pi + 2).map(function (x) { return '<div class="card"><h2>' + esc(x[0]) + "</h2>" + x[1] + "</div>"; }).join("");
-      h += pairs.length - pi > 1 ? '<div class="grid2">' + two + "</div>" : two;
-    }
+    var dOk = d && (d.summary || (d.points || []).length), iOk = i && (i.summary || (i.why || []).length);
+    h += pair(dOk ? block("Deep dive", "", deepHtml(b)) : "", iOk ? block("Idea to study", "not a holding", ideaHtml(b)) : "");
     var brief_bits = [];
-    if (d && d.ticker && !(d.summary || (d.points || []).length)) brief_bits.push("Deep dive: " + d.ticker);
-    if (i && i.ticker && !(i.summary || (i.why || []).length)) brief_bits.push("Idea to study: " + (i.name || i.ticker) + (i.name ? " (" + i.ticker + ")" : ""));
+    if (d && d.ticker && !dOk) brief_bits.push("Deep dive: " + d.ticker);
+    if (i && i.ticker && !iOk) brief_bits.push("Idea to study: " + (i.name || i.ticker) + (i.name ? " (" + i.ticker + ")" : ""));
     if (brief_bits.length) h += '<p class="dim" style="font-size:12.5px;margin:0 4px">' + brief_bits.map(esc).join(" · ") + "</p>";
     if ((b.risk || []).length || (b.sources || []).length || (b.errors || []).length) {
-      h += '<div class="card"><h2>Risks and sources</h2>' + ((b.risk || []).length ? "<ul>" + b.risk.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "") +
-        srcs(b.sources) + ((b.errors || []).length ? '<p class="dim" style="font-size:12px;margin-top:6px">Gaps in this run: ' + b.errors.map(esc).join("; ") + "</p>" : "") + "</div>";
+      var extra = srcList(b.sources) + ((b.errors || []).length ? '<p class="dim" style="font-size:12px;margin-top:8px">Gaps in this run: ' + b.errors.map(esc).join("; ") + "</p>" : "");
+      h += block("Risks", "", ((b.risk || []).length ? ul(b.risk.slice(0, 5), "r") : "") + moreBox((b.sources || []).length ? "Sources (" + b.sources.length + ")" : "Gaps in this run", extra));
     }
     el.innerHTML = h;
     var sel = document.getElementById("briefsel");
@@ -845,7 +1244,7 @@ var DATA = /*__STOCK_DATA__*/null;
       "<li>Short-term setups are graded by R (the result divided by the planned risk) from daily prices, with no judgement calls.</li>" +
       "<li>The page rebuilds from the database after each run and after each close.</li></ul>" +
       '<p class="mut" style="margin-top:10px;font-size:13px">Tracking: ' + esc(hold || "–") + (watch ? " · watchlist: " + esc(watch) : "") + "</p></div>" +
-      '<div class="card"><h2>What this page never shows</h2><p class="mut" style="font-size:13px">No balances, share counts, cash or account details. The simulation uses a notional book indexed to 100, so it shows returns, not money. Nothing here places, stages or sends a real order.</p></div>' +
+      '<div class="card"><h2>What this page never shows</h2><p class="mut" style="font-size:13px">The published page has no balances, share counts, cash or account details. If you add your shares on Home, they stay in that browser on that phone and the dollar figures are worked out there; nothing is sent or published. The simulation uses a notional book indexed to 100, so it shows returns, not money. Nothing here places, stages or sends a real order.</p></div>' +
       (runs.length ? '<div class="card"><h2>Recent runs</h2><div class="list">' + runs.map(function (r) {
         return '<div class="li"><div class="row"><span class="h">' + esc(r.kind || "run") + '</span><span class="spacer"></span>' + (r.status ? '<span class="badge ' + (/ok|done|success/i.test(r.status) ? "good" : /fail|error/i.test(r.status) ? "bad" : "") + '">' + esc(r.status) + "</span>" : "") + '<span class="dim" style="font-size:12px">' + esc(etTime(r.started_at)) + "</span></div>" + (r.summary ? '<div class="d">' + esc(r.summary) + "</div>" : "") + "</div>";
       }).join("") + "</div></div>" : "") +
