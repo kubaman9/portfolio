@@ -247,6 +247,7 @@ details.morex[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
 .sgh .r1{grid-column:2;grid-row:2;font-size:13px;color:#c5d0dc;line-height:1.4;font-weight:400}
 .sgh .chev{grid-column:3;grid-row:1/span 2;align-self:center;color:var(--dim);font-size:18px;transition:transform .15s}
 .sg2[open] .chev{transform:rotate(90deg)}
+.sg2[open] .r1{display:block;-webkit-line-clamp:unset;overflow:visible}
 .sgx{padding:0 12px 11px 81px}
 .sgx .bl{margin-top:0}
 .sgm{font-size:12px;color:var(--muted);margin-top:6px}
@@ -269,7 +270,7 @@ details.morex .nl .ni:first-child{padding-top:10px}
 
 /* coming up */
 .tl{display:flex;flex-direction:column}
-.tl-r{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl-r{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .tl-r:first-child{padding-top:2px}
 .tl-r:last-child{border-bottom:0;padding-bottom:2px}
 .tl-t{font:600 11.5px var(--mono);color:var(--blue);line-height:1.4;padding-top:1px}
@@ -767,7 +768,7 @@ var DATA = /*__STOCK_DATA__*/null;
       var extra = ul(rs.slice(1), "sm") + (meta ? '<p class="sgm">' + esc(meta) + "</p>" : "") + (simLine ? '<p class="sgm">' + esc(simLine) + "</p>" : "");
       return '<details class="x sg2"><summary><div class="sgh"><span class="act ' + esc(a) + '">' + esc(s.action || "") + "</span>" +
         '<span class="l1"><span class="t">' + esc(s.ticker || "") + '</span><span class="tag">' + esc(tags) + "</span></span>" +
-        (extra ? '<span class="chev">›</span>' : "") + '<span class="r1 c2">' + esc(rs[0] || "") + "</span></div></summary>" +
+'<span class="chev">›</span><span class="r1 c2">' + esc(rs[0] || "") + "</span></div></summary>" +
         (extra ? '<div class="sgx">' + extra + "</div>" : "") + "</details>";
     }).join("") + "</div>";
   }
@@ -906,7 +907,7 @@ var DATA = /*__STOCK_DATA__*/null;
       var ws = sentences(x.why);
       return '<div class="tl-r"><div class="tl-t">' + esc(String(x.time || "").replace(/\s*ET$/i, "")) + "</div><div>" +
         '<div class="tl-e">' + esc(x.event || "") + (x.ticker ? ' <span class="tkr">' + esc(x.ticker) + "</span>" : "") + "</div>" +
-        (ws.length ? '<div class="tl-w c2">' + esc(ws[0]) + "</div>" : "") + "</div></div>";
+        (ws.length ? '<div class="tl-w">' + esc(ws[0]) + "</div>" : "") + "</div></div>";
     };
     return '<div class="tl">' + c.slice(0, 5).map(row).join("") + "</div>" +
       (c.length > 5 ? moreBox((c.length - 5) + " more", '<div class="tl">' + c.slice(5).map(row).join("") + "</div>") : "");
@@ -935,13 +936,14 @@ var DATA = /*__STOCK_DATA__*/null;
   }
   function verdictHtml(v) {
     if (!v) return "";
-    return v.length <= 26 ? '<div style="margin-top:8px">' + thesisBadge(v) + "</div>" : '<p class="vd c2">' + esc(v) + "</p>";
+    return v.length <= 26 ? '<div style="margin-top:8px">' + thesisBadge(v) + "</div>" : '<p class="vd">' + esc(sentences(v)[0] || v) + "</p>";
   }
+  function verdictRest(v) { return v && v.length > 26 ? ul(sentences(v).slice(1)) : ""; }
   function deepHtml(b) {
     var d = b.deep_dive;
     var ss = sentences(d.summary), pts = d.points || [];
     var top = pts.length ? pts.slice(0, 3) : ss.slice(0, 3);
-    var more = "";
+    var more = verdictRest(d.verdict);
     if (pts.length && ss.length) more += '<div class="kicker mk">Summary</div>' + ul(ss);
     var rest = pts.length ? pts.slice(3) : ss.slice(3);
     if (rest.length) more += (pts.length ? '<div class="kicker mk">More points</div>' : "") + ul(rest);
@@ -950,18 +952,18 @@ var DATA = /*__STOCK_DATA__*/null;
     if ((d.bear || []).length) more += '<div class="kicker mk neg">Bear case</div>' + ul(d.bear, "r");
     if (d.what_changes) more += '<div class="kicker mk">What would change the view</div>' + ul(sentences(d.what_changes), "b");
     if ((d.sources || []).length) more += '<div class="kicker mk">Sources</div>' + srcList(d.sources);
-    return '<div class="dd-h">' + (d.ticker ? '<span class="tkr">' + esc(d.ticker) + "</span>" : "") + '<b class="c2">' + esc(d.title || d.ticker || "") + "</b></div>" +
+    return '<div class="dd-h">' + (d.ticker ? '<span class="tkr">' + esc(d.ticker) + "</span>" : "") + '<b>' + esc(d.title || d.ticker || "") + "</b></div>" +
       verdictHtml(d.verdict) + ul(top) + moreBox("Read more", more);
   }
   function ideaHtml(b) {
     var i = b.idea;
     var ss = sentences(i.summary);
-    var more = "";
+    var more = verdictRest(i.verdict);
     if (ss.length > 1) more += ul(ss.slice(1));
     if ((i.risks || []).length) more += '<div class="kicker mk neg">Risks</div>' + ul(i.risks, "r");
     if (i.overlap) more += '<div class="kicker mk">Overlap with what you own</div>' + ul(sentences(i.overlap));
     if (i.next_research) more += '<div class="kicker mk">Next to check</div>' + ul(sentences(i.next_research));
-    return '<div class="dd-h">' + (i.ticker ? '<span class="tkr">' + esc(i.ticker) + "</span>" : "") + '<b class="c2">' + esc(i.name || i.ticker || "") + "</b></div>" +
+    return '<div class="dd-h">' + (i.ticker ? '<span class="tkr">' + esc(i.ticker) + "</span>" : "") + '<b>' + esc(i.name || i.ticker || "") + "</b></div>" +
       verdictHtml(i.verdict) + (ss.length ? '<p class="lede">' + esc(ss[0]) + "</p>" : "") +
       ((i.why || []).length ? '<div class="kicker mk pos">Why it could fit</div>' + ul(i.why.slice(0, 3), "g") : "") +
       moreBox("Read more", (i.why || []).length > 3 ? ul(i.why.slice(3), "g") + more : more);
