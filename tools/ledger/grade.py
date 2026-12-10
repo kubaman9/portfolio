@@ -384,6 +384,33 @@ def xev_pct(dec_pick, fair):
     return round((float(dec_pick) * fair - 1) * 100, 2)
 
 
+# Typical spread of the final margin / final total around the market number, by sport.
+# Used only to move a fair close probability a few points when the line moved between
+# our bet and the close (a normal shift: p = Phi(Phi^-1(p_close) + move / sd)). This is an
+# estimate, written with xev_method "point_adjusted" so it is never mistaken for a priced close.
+POINT_SD = {
+    "total": {"NBA": 18.0, "WNBA": 15.0, "CBB": 16.0, "NCAAB": 16.0, "NFL": 13.5, "CFB": 15.0, "NCAAF": 15.0,
+              "NHL": 2.3, "MLB": 4.3, "Soccer": 1.6},
+    "spread": {"NBA": 12.0, "WNBA": 11.0, "CBB": 10.5, "NCAAB": 10.5, "NFL": 13.5, "CFB": 15.0, "NCAAF": 15.0,
+               "NHL": 2.3, "MLB": 4.3, "Soccer": 1.6},
+}
+MAX_SHIFT_SD = 0.4  # bigger moves are skipped: the estimate stops being worth much
+
+
+def point_adjusted_fair(fair_close, move, sport, kind):
+    """Fair probability of our bet at our number, from the fair probability at the closing
+    number. move is in points and positive when our number beat the close. None when the
+    sport is unknown or the move is too large to adjust honestly."""
+    from statistics import NormalDist
+    sd = (POINT_SD.get(kind) or {}).get(sport or "")
+    if fair_close is None or move is None or not sd or not 0 < fair_close < 1:
+        return None
+    if abs(move) / sd > MAX_SHIFT_SD:
+        return None
+    nd = NormalDist()
+    return nd.cdf(nd.inv_cdf(fair_close) + move / sd)
+
+
 def _american_str(v):
     try:
         return int(float(str(v).replace("+", "")))
@@ -449,6 +476,13 @@ def closing_for(p, sk, lg, ev_id, comps_by_index):
         if fair is not None:
             upd["close_fair_prob"] = round(fair, 4)
             upd["xev"] = round((dec_pick * fair - 1) * 100, 2)
+            upd["xev_method"] = "close_price"
+    elif move is not None:
+        adj = point_adjusted_fair(fair_prob(close_dec, others), move, p.get("sport"), spec["kind"])
+        if adj is not None:
+            upd["close_fair_prob"] = round(adj, 4)
+            upd["xev"] = round((dec_pick * adj - 1) * 100, 2)
+            upd["xev_method"] = "point_adjusted"
     if move is not None:
         upd["point_move"] = round(move, 2)
     return upd

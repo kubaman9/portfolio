@@ -38,6 +38,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from espn import norm, find_event, competitors, event_state  # noqa: E402
+import edges  # noqa: E402
 from grade import grade_pick, closing_for, parse, event_for_key, fair_prob, xev_pct, price_decimal  # noqa: E402
 
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -201,15 +202,27 @@ def prekick_close(db, game_key, selection, spec, dec_pick):
     return out
 
 
+CLOSE_MAX_TRIES = 3
+CLOSE_RETRY_CAP = 150
+
+
 def step_close(db):
     """Closing line, CLV and fair-price EV (xev) for graded picks. Each pick is tried
     once (xev_tried); picks that already carry a run-written CLV keep it and only gain
     the fair-price fields."""
     done = 0
     since = (NOW - dt.timedelta(days=30)).date().isoformat()
+    # New picks from the last 30 days, plus a retry of any graded single since the first
+    # live day that still has no fair-close EV (up to CLOSE_MAX_TRIES tries each, at most
+    # CLOSE_RETRY_CAP a run), so closes that showed up late or need a point adjustment land.
     q = {"result": {"$in": ["WIN", "LOSS", "PUSH"]}, "legs": {"$exists": False}, "xev_tried": {"$ne": True},
          "date": {"$gte": since}}
-    for p in db.picks.find(q):
+    retry_q = {"result": {"$in": ["WIN", "LOSS", "PUSH"]}, "legs": {"$exists": False}, "xev_tried": True,
+               "xev": {"$exists": False}, "close_tries": {"$not": {"$gte": CLOSE_MAX_TRIES}},
+               "date": {"$gte": FIRST_LIVE_DAY}}
+    fresh = list(db.picks.find(q))
+    retry = list(db.picks.find(retry_q).sort("date", -1).limit(CLOSE_RETRY_CAP))
+    for p in fresh + retry:
         spec = parse(p.get("bet"), None, p.get("bet_type"), p.get("sport"))
         upd = None
         if spec and spec["kind"] == "prop":
@@ -236,7 +249,9 @@ def step_close(db):
                     for k in ("clv", "closing_line", "clv_source", "closing_point"):
                         upd.pop(k, None)
         upd = dict(upd or {}, xev_tried=True, updated_at=ISO)
-        db.picks.update_one({"_id": p["_id"]}, {"$set": upd})
+        if "xev" not in upd:
+            upd["clv_note"] = close_gap_reason(spec, upd)
+        db.picks.update_one({"_id": p["_id"]}, {"$set": upd, "$inc": {"close_tries": 1}})
         if "closing_line" in upd and spec and spec["kind"] != "prop":
             db.odds_snapshots.insert_one({"captured_at": ISO, "kind": "close", "game_key": p.get("game_key"),
                                           "market": spec["kind"], "selection": p.get("bet"),
@@ -259,6 +274,19 @@ def step_close(db):
             log(f"  parlay close error on {p.get('bet')!r}: {type(e).__name__}: {e}")
             db.picks.update_one({"_id": p["_id"]}, {"$set": {"xev_tried": True}})
     log(f"close: {done} picks priced against the close")
+
+
+def close_gap_reason(spec, upd):
+    """Why a single has no fair-close EV yet, in a few words for the dashboard."""
+    if not spec:
+        return "bet text not understood"
+    if spec["kind"] == "prop":
+        return "no pre-kick prop price saved"
+    if "closing_line" not in upd:
+        return "no closing line found"
+    if upd.get("point_move") is not None:
+        return "line moved too far to adjust"
+    return "closing price incomplete"
 
 
 def close_parlay(db, p):
@@ -343,7 +371,7 @@ def step_tipsters(db):
                     c = closing_for(t, found[0], found[1], found[2]["id"], competitors(found[2]))
                 except Exception:
                     c = None
-                for k in ("clv", "xev", "close_fair_prob", "closing_line"):
+                for k in ("clv", "xev", "close_fair_prob", "closing_line", "xev_method"):
                     if c and k in c:
                         upd[k] = c[k]
         db.tipster_picks.update_one({"_id": t["_id"]}, {"$set": upd})
@@ -417,7 +445,7 @@ def step_watch(db):
                     c = closing_for(dict(w, stake_units=1), found[0], found[1], found[2]["id"], competitors(found[2]))
                 except Exception:
                     c = None
-                for k in ("clv", "xev", "close_fair_prob", "closing_line"):
+                for k in ("clv", "xev", "close_fair_prob", "closing_line", "xev_method"):
                     if c and k in c:
                         upd[k] = c[k]
         db.watch_picks.update_one({"_id": w["_id"]}, {"$set": upd})
@@ -614,7 +642,7 @@ def step_summary(db):
     rows = list(db.picks.find({"date": {"$gte": FIRST_LIVE_DAY}}, {
         "date": 1, "sport": 1, "bet_type": 1, "result": 1, "units": 1, "stake_units": 1, "clv": 1,
         "confidence": 1, "anchor_prob": 1, "model_prob": 1, "legs": 1, "slip_type": 1, "tags": 1,
-        "anchor_quality": 1, "thesis_quality": 1, "ev_pct": 1, "price_decimal": 1, "xev": 1, "stake_tier": 1, "pick_grade": 1}))
+        "anchor_quality": 1, "thesis_quality": 1, "ev_pct": 1, "price_decimal": 1, "xev": 1, "stake_tier": 1, "pick_grade": 1, "xev_method": 1}))
     graded = [r for r in rows if r.get("result") in ("WIN", "LOSS", "PUSH")]
 
     def seg(items):
@@ -698,11 +726,43 @@ def step_summary(db):
                               "stake_tier": doc["by_stake_tier"], "pick_grade": doc["by_pick_grade"],
                               "structure": {"singles": doc["singles"], "parlays": doc["parlays"]}})
     doc["quality"] = quality_check(db)
+    doc["edges"] = edge_summary(db, graded)
     db.ledger_summary.replace_one({"_id": "current"}, doc, upsert=True)
     db.ledger_summary.replace_one({"_id": NOW.date().isoformat()}, dict(doc, _id=NOW.date().isoformat()), upsert=True)
     o = doc["overall"]
     log(f"summary: {o['W']}-{o['L']}-{o['P']} {o['units']:+}u, fair-close EV {o.get('exp_roi')}% on {o.get('n_xev')} priced, "
         f"adjustment test {doc['adjustment_test']['all']}")
+
+
+def edge_summary(db, graded):
+    """Edge board (edges.py): every reason scored by fair-close EV, candidates tested
+    forward, plus how the 0u watch picks are running beside the staked ones."""
+    prev = db.edge_board.find_one({"_id": "current"}) or {}
+    registry = prev.get("registry") or {}
+    watches = list(db.watch_picks.find({"date": {"$gte": FIRST_LIVE_DAY}}, {
+        "date": 1, "sport": 1, "bet_type": 1, "result": 1, "tags": 1, "anchor_quality": 1, "thesis_quality": 1,
+        "pick_grade": 1, "reason": 1, "xev": 1, "clv": 1, "legs": 1, "xev_method": 1, "bet": 1, "matchup": 1}))
+    done = [w for w in watches if w.get("result") in ("WIN", "LOSS", "PUSH")]
+    rows, registry = edges.board(graded, done, registry, NOW.date().isoformat())
+    today = NOW.date().isoformat()
+    upcoming = [w for w in watches if w.get("result") == "OPEN" and (w.get("date") or "") >= today]
+    would = [{"date": w.get("date"), "bet": w.get("bet"), "matchup": w.get("matchup"), "matches": m}
+             for w in upcoming for m in [edges.watch_matches(w, rows)] if m]
+    promoted = [r for r in graded if "watch_promoted" in [str(t).lower() for t in (r.get("tags") or [])]]
+    ws = db.watch_stats.find_one({"_id": "current"}) or {}
+    out = {"updated_at": ISO, "gates": edges.GATES, "rows": rows,
+           "counts": {s: sum(x["status"] == s for x in rows) for s in edges.ORDER},
+           "tandem": {"watch_n": ws.get("n"), "watch_W": ws.get("W"), "watch_L": ws.get("L"),
+                      "watch_paper_units": ws.get("paper_units"), "watch_exp_roi": ws.get("exp_roi"),
+                      "promoted_graded": len(promoted),
+                      "promoted_units": round(sum(r.get("units") or 0 for r in promoted), 3),
+                      "would_promote": would[:10]},
+           "estimated_closes": sum(r.get("xev_method") == "point_adjusted" for r in graded)}
+    db.edge_board.replace_one({"_id": "current"}, dict(out, _id="current", registry=registry), upsert=True)
+    c = out["counts"]
+    log(f"edges: {c['proven']} proven, {c['candidate']} candidates, {c['no_edge']} no edge, "
+        f"{len(would)} open watch picks match a proven reason")
+    return out
 
 
 # ---------------------------------------------------------------- SharpAPI pre-kick (props)

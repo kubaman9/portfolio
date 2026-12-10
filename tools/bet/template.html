@@ -1402,6 +1402,32 @@ function fairCard(){
       "</tbody></table></div>" : "") +
     '<p class="sub" style="margin-top:10px">Positive expected ROI here is the clearest sign of a real edge: it settles in weeks, where win-loss needs hundreds of bets. Same-game parlays are left out (correlated legs).</p></div>';
 }
+function edgeCard(){
+  var E = LEDGER && LEDGER.edges;
+  if (!E || !E.rows) return "";
+  var g = E.gates || {}, t = E.tandem || {}, c = E.counts || {};
+  var KIND = { tag: "tag", anchor: "anchor", thesis: "thesis", grade: "grade", market: "market", watch: "watch reason" };
+  var ST = { proven: ["win", "proven"], candidate: ["dog", "testing"], no_edge: ["loss", "no edge"], too_few: ["", "too few"] };
+  var rows = E.rows.filter(function(x){ return x.status !== "too_few" || x.registered_at; }).slice(0, 14);
+  function name(k){ var i = k.indexOf(":"); return { kind: KIND[k.slice(0, i)] || k.slice(0, i), label: k.slice(i + 1).replace(/_/g, " ") }; }
+  function row(x){
+    var n = name(x.key), s = ST[x.status] || ["", x.status], b = x.back || {}, f = x.fwd || {};
+    var fwd = x.registered_at ? "since " + fDs(x.registered_at) + ": " + (f.n_xev ? fP(f.mean_xev, 1) + " on " + f.n_xev + (f.n_beat ? ", beat " + f.beat + "/" + f.n_beat : "") : "no priced picks yet") + " of " + esc(g.fwd_min_xev) : "";
+    return '<div class="lrow"><div class="t" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>' + esc(n.label) + ' <span class="sub">' + esc(n.kind) + '</span></span><span class="tg2 ' + s[0] + '">' + esc(s[1]) + "</span></div>" +
+      '<div class="b sub"><span class="mono ' + cls(b.mean_xev) + '">' + fP(b.mean_xev, 1) + "</span> at the close on " + esc(b.n_xev) + " priced (" + esc(b.W) + "-" + esc(b.L) + ")" + (b.estimated ? ", " + b.estimated + " estimated" : "") +
+      (x.watch && x.watch.n_xev ? " · watches " + fP(x.watch.mean_xev, 1) + " on " + x.watch.n_xev : "") + (fwd ? "<br>" + fwd : "") + "</div></div>";
+  }
+  var would = t.would_promote || [];
+  return '<div class="card" style="margin-top:16px"><div class="card-h"><h2>Edge board</h2><span class="sub">each reason scored by value at the close</span></div>' +
+    '<div class="tiles4" style="margin-bottom:12px">' +
+    '<div class="tile"><div class="l">Proven</div><div class="v pos">' + esc(c.proven || 0) + '</div><div class="s">passed the forward test</div></div>' +
+    '<div class="tile"><div class="l">Testing</div><div class="v">' + esc(c.candidate || 0) + '</div><div class="s">counting new picks only</div></div>' +
+    '<div class="tile"><div class="l">Watch picks</div><div class="v ' + cls(t.watch_paper_units) + '">' + fU(t.watch_paper_units) + '</div><div class="s">' + esc(t.watch_W) + "-" + esc(t.watch_L) + " at 1u paper, 0u real</div></div>" +
+    '<div class="tile"><div class="l">Promoted</div><div class="v ' + cls(t.promoted_units) + '">' + esc(t.promoted_graded || 0) + '</div><div class="s">watches staked via a proven reason</div></div></div>' +
+    rows.map(row).join("") +
+    (would.length ? '<div class="sec-t">Open watch picks with a proven reason</div>' + would.map(function(w){ return '<div class="lrow"><div class="t">' + esc(plain(w.bet)) + ' <span class="sub">' + esc(fDs(w.date)) + '</span></div><div class="b sub">' + esc((w.matches || []).join(", ")) + "</div></div>"; }).join("") : "") +
+    '<p class="sub" style="margin-top:10px">A reason is tested once it shows ' + esc(g.min_xev) + "+ priced picks with positive value, and proven after " + esc(g.fwd_min_xev) + " new ones at " + fP(g.fwd_min_mean_xev, 1) + " or better that beat the close " + Math.round(100 * (g.fwd_min_beat || 0)) + "% of the time. Watch picks never change the card; one is staked at 0.1u only when it carries a proven reason." + (E.estimated_closes ? " " + E.estimated_closes + " closes are estimated from a small line move." : "") + "</p></div>";
+}
 function renderClv(){
   topbar("<b>CLV Lab</b>", '<span class="pill mono">beat the close, or it was luck</span>');
   var st = IX.stats || {}, clv = st.clv || [], c0 = clv[0] || {}, cn = num(LAST && LAST.clv_n), cd = num(LAST && LAST.clv_d);
@@ -1413,7 +1439,7 @@ function renderClv(){
     '<div class="tile"><div class="l">Mean CLV</div><div class="v ' + cls(c0.mean) + '">' + fP(c0.mean, 2) + '</div><div class="s">n=' + esc(c0.n) + "</div></div>" +
     '<div class="tile"><div class="l">Beat the close</div><div class="v">' + esc(c0.beat) + "/" + esc(c0.n) + '</div><div class="s">' + (c0.n ? Math.round(100 * c0.beat / c0.n) + "% of priced rows" : "") + "</div></div>" +
     '<div class="tile"><div class="l">Line CLV</div><div class="v ' + cls(c0.pts_mean) + '">' + (c0.pts_mean != null ? (c0.pts_mean > 0 ? "+" : "") + c0.pts_mean + " pts" : "—") + '</div><div class="s">' + (c0.pts_n != null ? c0.pts_n + " rows where the point moved" : "") + "</div></div></div>" +
-    fairCard() +
+    fairCard() + edgeCard() +
     '<div class="card" style="margin-top:16px"><div class="card-h"><h2>Coverage trend</h2><span class="sub">share of graded rows with a real closing price</span></div>' + clvTrend(200) + "</div>" +
     '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px;align-items:start">' +
     '<div class="card"><div class="card-h"><h2>By segment</h2></div><div class="tscroll"><table class="tbl"><thead><tr><th>Segment</th><th class="r">Beat</th><th class="r">Mean</th><th class="r hide-m">Line CLV</th></tr></thead><tbody>' + clv.map(function(x){ return "<tr><td>" + esc(x.k) + '</td><td class="r mono">' + esc(x.beat) + "/" + esc(x.n) + '</td><td class="r mono ' + cls(x.mean) + '">' + fP(x.mean, 2) + '</td><td class="r mono hide-m">' + (x.pts_mean != null ? (x.pts_mean > 0 ? "+" : "") + x.pts_mean + " pts (n=" + x.pts_n + ")" : "—") + "</td></tr>"; }).join("") + "</tbody></table></div>" + leak.map(function(l){ return '<div class="sec-t">' + esc(l.seg) + '</div><div class="prose"><p>' + md(l.read) + "</p></div>"; }).join("") + "</div>" +
