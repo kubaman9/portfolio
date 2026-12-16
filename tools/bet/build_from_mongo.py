@@ -40,6 +40,67 @@ from pymongo import MongoClient
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def _bet_key(text):
+    return re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()).strip()
+
+
+def is_watch_slip(s):
+    """A 0u fun parlay (a watch pick), not a staked slip."""
+    tags = s.get("tags") or []
+    if "watch" in tags:
+        return True
+    st = s.get("stake_units")
+    try:
+        return st is not None and float(st) == 0
+    except (TypeError, ValueError):
+        return False
+
+
+GRADE_FIELDS = ("result", "paper_units", "grade_note", "graded_at", "graded_by",
+                "final_score", "margin_vs_line", "clv", "xev", "xev_method", "closing_line")
+
+
+def split_watch_slips(days, watch_grades=None):
+    """Keep only staked parlays in slips[]; 0u watch parlays live in watch[] once.
+
+    On Nov 27-29 and Dec 12-15 the daily runs wrote the day's 0u watch SGPs into
+    slips[] too (Dec 15 into both lists), so the page showed each fun parlay as a
+    placed parlay and, some days, a second time as a watch. Moves them into watch[]
+    unless the same bet is already there, filling grades from watch_picks.
+    Returns how many slip rows were moved or dropped as duplicates.
+    """
+    watch_grades = watch_grades or {}
+    changed = 0
+    for date, d in days.items():
+        slips = d.get("slips") or []
+        if not slips:
+            continue
+        keep, watch = [], list(d.get("watch") or [])
+        have = {_bet_key(w.get("bet")) for w in watch}
+        for s in slips:
+            if not isinstance(s, dict) or not is_watch_slip(s):
+                keep.append(s)
+                continue
+            changed += 1
+            k = _bet_key(s.get("bet") or s.get("legs"))
+            if k and k in have:
+                continue
+            row = dict(s)
+            row["stake_units"] = 0
+            if not row.get("bet") and row.get("legs"):
+                row["bet"] = row["legs"]
+            g = watch_grades.get((str(date), k)) or {}
+            if str(row.get("result") or "OPEN").upper() == "OPEN":
+                for f in GRADE_FIELDS:
+                    if g.get(f) is not None:
+                        row[f] = g[f]
+            watch.append(row)
+            have.add(k)
+        d["slips"] = keep
+        d["watch"] = watch
+    return changed
+
+
 def src_hash_of(path):
     try:
         m = re.search(r'<meta name="bet-src" content="([0-9a-f]+)">', open(path, encoding="utf-8").read())
@@ -139,6 +200,15 @@ def main():
     for d in db.dashboard_days.find({"superseded": {"$ne": True}}):
         date = d.pop("_id")
         days[str(date)] = d
+    try:
+        grades = {(str(w.get("date")), _bet_key(w.get("bet"))): w
+                  for w in db.watch_picks.find({"bet_type": "Parlay"}, {f: 1 for f in ("date", "bet") + GRADE_FIELDS})}
+    except Exception as e:
+        print(f"WARNING: could not read watch_picks ({type(e).__name__}); watch slips moved without grades", file=sys.stderr)
+        grades = {}
+    moved = split_watch_slips(days, grades)
+    if moved:
+        print(f"moved {moved} 0u watch parlay row(s) out of slips[]", file=sys.stderr)
     index.pop("_id", None)
     ledger = db.ledger_summary.find_one({"_id": "current"})
     if ledger:  # exact numbers from tools/ledger/pipeline.py for the page
