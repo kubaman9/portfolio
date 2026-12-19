@@ -590,7 +590,11 @@ function shortM(m){ var s = sides(m); return s.length === 2 ? nick(s[0]) + (/ vs
 function shortB(b, m){ b = plain(b); sides(m || "").forEach(function(t){ t = t.trim(); if (t.split(/\s+/).length > 1 && b.indexOf(t) === 0) b = nick(t) + b.slice(t.length); }); return b.replace(/\bMoneyline\b/, "ML"); }
 function safe(fn, fallback){ try { return fn(); } catch (e) { if (window.console) console.error(e); return fallback == null ? "" : fallback; } }
 
-var SPORTS = { NFL:["#2563eb","NFL"], CFB:["#ea580c","CFB"], NCAAF:["#ea580c","CFB"], MLB:["#dc2626","MLB"], NBA:["#f59e0b","NBA"], WNBA:["#fb923c","WNBA"], NCAAB:["#0ea5e9","CBB"], NHL:["#0891b2","NHL"], UFC:["#be123c","UFC"], MMA:["#be123c","MMA"], Soccer:["#16a34a","SOC"], Boxing:["#7c3aed","BOX"], Tennis:["#ca8a04","TEN"], Golf:["#15803d","GOLF"], Multi:["#475569","MIX"] };
+var SPORTS = { NFL:["#2563eb","NFL"], CFB:["#ea580c","CFB"], NCAAF:["#ea580c","CFB"], MLB:["#dc2626","MLB"], NBA:["#f59e0b","NBA"], WNBA:["#fb923c","WNBA"], NCAAB:["#0ea5e9","CBB"], CBB:["#0ea5e9","CBB"], NHL:["#0891b2","NHL"], UFC:["#be123c","UFC"], MMA:["#be123c","MMA"], Soccer:["#16a34a","SOC"], Boxing:["#7c3aed","BOX"], Tennis:["#ca8a04","TEN"], Golf:["#15803d","GOLF"], Multi:["#475569","MIX"] };
+/* one key per sport, so NCAAF/CFB and NCAAB/CBB share a filter tag */
+function sk(s){ var k = String(s || "").trim(); if (!k) return "Multi"; var u = k.toUpperCase(); if (u === "NCAAF" || u === "CFB") return "CFB"; if (u === "NCAAB" || u === "CBB" || u === "NCAAM") return "CBB"; if (u === "SOCCER") return "Soccer"; if (u === "MULTI") return "Multi"; return k; }
+/* does a board bet belong to the chosen sport tag? a bet with no sport of its own (or Multi) takes its game's */
+function inSport(b, g){ if (state.sport === "All") return true; var s = sk(b.p.sport); if (s === "Multi" && g) s = sk(g.sport); return s === state.sport; }
 function sm(s){ var k = String(s || "").trim(); var hit = SPORTS[k] || SPORTS[k.toUpperCase()] || SPORTS[k.charAt(0).toUpperCase() + k.slice(1).toLowerCase()]; return hit || ["#475569", (k || "?").slice(0, 3).toUpperCase()]; }
 function badge(s, size){ var m = sm(s); return '<span class="sb ' + (size || "") + '" style="--c:' + m[0] + '" title="' + esc(s) + '">' + esc(m[1]) + "</span>"; }
 function stat(r, u){
@@ -1209,21 +1213,22 @@ function topPlays(B, d){
 }
 function renderBoard(d, picks, slips){
   var B = buildBoard(d, picks, slips);
-  var games = B.games.filter(function(g){ return state.sport === "All" || g.sport === state.sport || g.bets.some(function(b){ return b.p.sport === state.sport; }); });
+  var games = B.games.filter(function(g){ return state.sport === "All" || (g.bets.length ? g.bets.some(function(b){ return inSport(b, g); }) : sk(g.sport) === state.sport); });
   var bet = games.filter(function(g){ return g.bets.length; }), nobet = games.filter(function(g){ return !g.bets.length; });
   var block = function(g){
+    var gb = g.bets.filter(function(b){ return inSport(b, g); }), gu = 0; gb.forEach(function(b){ if (b.kind !== "watch") gu += num(b.p.stake_units) || 0; });
     var sc = sm(g.sport || "Multi")[0], sd = gsides(g.name), ven = (plain(g.name).match(/\(([^)]+)\)/) || [])[1] || "";
     var head = sd.length === 2 ? '<div class="tm">' + esc(sd[0]) + '</div><div class="vs">' + (/\svs\.?\s/i.test(plain(g.name)) ? "VS" : "@") + '</div><div class="tm">' + esc(sd[1]) + "</div>" : '<div class="tm">' + esc(plain(g.name)) + "</div>";
     var pr = g.priced.map(function(x){ return [x.line, x.read].filter(Boolean).map(plain).join(" — "); }).filter(Boolean);
     var hoo = g.iu && d.hoosier ? (typeof d.hoosier === "string" ? d.hoosier : (d.hoosier.text || "")) : "";
-    var hasSlip = g.bets.some(function(b){ return b.kind === "slip" || (b.kind === "watch" && b.p.legs_detail && b.p.legs_detail.length); });
-    var nb = g.bets.filter(function(b){ return b.kind !== "watch"; }).length, nw = g.bets.length - nb;
+    var hasSlip = gb.some(function(b){ return b.kind === "slip" || (b.kind === "watch" && b.p.legs_detail && b.p.legs_detail.length); });
+    var nb = gb.filter(function(b){ return b.kind !== "watch"; }).length, nw = gb.length - nb;
     return '<div class="gb' + (g.marquee ? " gmq" : "") + '" style="--c:' + sc + '"><div class="gh"><div style="min-width:0">' + (g.marquee ? '<div class="rib">★ ' + (g.iu ? "Indiana" : "Marquee") + "</div>" : "") + '<div class="lg"><span class="sw"></span>' + esc(g.sport || "Multi") + (g.tier && !/marquee/i.test(g.tier) ? " · " + esc(g.tier) : "") + "</div>" + head + (ven ? '<div class="ven">' + esc(ven) + "</div>" : "") + "</div>" +
-      '<div class="side2">' + (g.time ? '<div class="time">' + esc(String(g.time).replace(/\s*ET$/, "")) + "</div>" : "") + '<div class="amt">' + (g.units ? (Math.round(g.units * 100) / 100) + "u" : "") + "<small>" + [nb ? nb + " BET" + (nb === 1 ? "" : "S") : "", nw ? nw + " WATCH" : ""].filter(Boolean).join(" · ") + "</small></div>" + "</div></div>" +
+      '<div class="side2">' + (g.time ? '<div class="time">' + esc(String(g.time).replace(/\s*ET$/, "")) + "</div>" : "") + '<div class="amt">' + (gu ? (Math.round(gu * 100) / 100) + "u" : "") + "<small>" + [nb ? nb + " BET" + (nb === 1 ? "" : "S") : "", nw ? nw + " WATCH" : ""].filter(Boolean).join(" · ") + "</small></div>" + "</div></div>" +
       (pr.length ? '<div class="gp"><span class="k">What I priced</span>' + pr.map(esc).join(" · ") + "</div>" : "") +
       (hoo ? '<div class="gp hoo clamp" data-clamp><span class="k">Hoosier corner · tap to expand</span>' + md(hoo) + "</div>" : "") +
-      '<div class="bets">' + g.bets.slice().sort(function(a, c){ return strength(c.p, c.kind === "slip") - strength(a.p, a.kind === "slip"); }).map(function(b){ var on = state.open === b.k; return '<div class="bx s' + strength(b.p, b.kind === "slip") + (on ? " on" : "") + '">' + betLine(b, on, d) + (on ? betExpand(b, d) : "") + "</div>"; }).join("") + "</div>" +
-      (g.marquee && g.bets.some(function(b){ return b.kind === "single"; }) && !hasSlip ? '<div class="gnc">⚠ No companion parlay on this marquee game</div>' : "") + "</div>";
+      '<div class="bets">' + gb.slice().sort(function(a, c){ return strength(c.p, c.kind === "slip") - strength(a.p, a.kind === "slip"); }).map(function(b){ var on = state.open === b.k; return '<div class="bx s' + strength(b.p, b.kind === "slip") + (on ? " on" : "") + '">' + betLine(b, on, d) + (on ? betExpand(b, d) : "") + "</div>"; }).join("") + "</div>" +
+      (g.marquee && gb.some(function(b){ return b.kind === "single"; }) && !hasSlip ? '<div class="gnc">⚠ No companion parlay on this marquee game</div>' : "") + "</div>";
   };
   var unchk = (d.leagues_unchecked || []).map(function(x){ return typeof x === "string" ? x : plain(x.league || x.name || ""); }).filter(Boolean);
   var rest = B.rest.map(function(x){ return [x.game, x.read].filter(Boolean).map(plain).join(": "); });
@@ -1252,15 +1257,17 @@ function renderDay(r){
   var date = r.d, d = DAYS[date] || {};
   var picks = (d.picks || []).map(function(p){ return resolve(p, date); });
   var slips = (d.slips || []).map(function(s){ return resolve(s, date); });
-  var sports = []; picks.concat(slips).forEach(function(p){ var s = p.sport || "Multi"; if (sports.indexOf(s) < 0) sports.push(s); });
+  /* a tag for every sport with anything on the card: staked singles, parlays and watch picks */
+  var watch = d.watch || [], cnt = {}, sports = [];
+  picks.concat(slips, watch).forEach(function(p){ var s = sk(p.sport); if (!cnt[s]) { cnt[s] = 0; sports.push(s); } cnt[s]++; });
+  sports.sort(function(a, b){ return (a === "Multi") - (b === "Multi") || cnt[b] - cnt[a]; });
   if (state.sport !== "All" && sports.indexOf(state.sport) < 0) state.sport = "All";
-  var fp = cardOrder(picks).filter(function(x){ return state.sport === "All" || x.p.sport === state.sport; });
-  var fs = slips.filter(function(s){ return state.sport === "All" || (s.sport || "Multi") === state.sport; });
+  var fp = cardOrder(picks).filter(function(x){ return state.sport === "All" || sk(x.p.sport) === state.sport; });
+  var fs = slips.filter(function(s){ return state.sport === "All" || sk(s.sport) === state.sport; });
   if (!picks[state.sel]) { var ord0 = cardOrder(picks)[0]; state.sel = ord0 ? ord0.i : 0; }
   var stakeSum = 0; picks.concat(slips).forEach(function(p){ stakeSum += num(p.stake_units) || 0; });
   var isToday = date === LATEST;
   var l7 = lastN(7);
-  var cnt = {}; picks.concat(slips).forEach(function(p){ var s = p.sport || "Multi"; cnt[s] = (cnt[s] || 0) + 1; });
   var e = ixDay(date);
   if (isToday) topbar(esc(greeting()), dayNav(date), esc(fD(date, true)) + " · Updated " + esc(ago(d.generated_at || IX.updated_at)));
   else topbar("<b>" + esc(fD(date, true)) + "</b>", dayNav(date), esc((d.run_label || "run") + " · " + (e.record_after || "") + " after this day"));
@@ -1271,7 +1278,7 @@ function renderDay(r){
     '<div class="row"><a class="cta" href="#picks" data-scroll="picks">View all picks ' + I.arrow + '</a>' + (d.artifact_url_for_that_day ? '<a class="ghost" href="' + esc(d.artifact_url_for_that_day) + '" target="_blank" rel="noopener">Full briefing</a>' : "") + "</div>" +
     '<div class="htiles"><div class="htile"><div class="l">Positions</div><div class="v">' + (picks.length + slips.length) + '</div><div class="s">' + picks.length + " singles · " + slips.length + ' slips</div></div><div class="htile"><div class="l">Units at risk</div><div class="v">' + (Math.round(stakeSum * 100) / 100) + 'u</div><div class="s">of 8u ceiling</div></div><div class="htile"><div class="l">Record after</div><div class="v">' + esc(e.record_after || "—") + '</div><div class="s">' + fU(e.units_day) + ' this day</div></div><div class="htile"><div class="l">CLV coverage</div><div class="v">' + esc(e.clv_coverage || "—") + '</div><div class="s">real closes</div></div></div>' +
     '<div class="hero-badge"><div class="v ' + cls(l7) + '">' + fU(l7) + '</div><div class="l">Last 7 days</div></div></section>';
-  var chips = '<div class="chips">' + ["All"].concat(sports).map(function(s){ return '<button class="chip' + (state.sport === s ? " on" : "") + '" data-sport="' + esc(s) + '">' + (s === "All" ? "All" : badge(s, "xs")) + (s === "All" ? "" : esc(s)) + ' <span class="n">' + (s === "All" ? picks.length + slips.length : cnt[s]) + "</span></button>"; }).join("") + "</div>";
+  var chips = '<div class="chips">' + ["All"].concat(sports).map(function(s){ return '<button class="chip' + (state.sport === s ? " on" : "") + '" data-sport="' + esc(s) + '">' + (s === "All" ? "All" : badge(s, "xs")) + (s === "All" ? "" : esc(s === "Multi" ? "Mixed" : s)) + ' <span class="n">' + (s === "All" ? picks.length + slips.length + watch.length : cnt[s]) + "</span></button>"; }).join("") + "</div>";
   document.getElementById("view").innerHTML =
     mg +
     '<div class="grid g-today"><div class="col">' + hero2(d, date, picks, slips) + chips.replace('class="chips"', 'class="chips scroll"') + renderBoard(d, picks, slips) + (d.hoosier && !buildBoard(d, picks, slips).games.some(function(g){ return g.iu; }) ? hoosierCard(d) : "") + "</div>" +
