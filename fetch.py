@@ -13,10 +13,13 @@ REGIONS = {
   "tarnow":  ((19.9, 49.7), (21.6, 50.6), 1800),
   "home":    ((20.42, 49.98), (21.12, 50.42), 1800),
   "chicago": ((-88.6, 41.65), (-87.3, 42.45), 1400),
+  "krakow":  ((19.6, 49.85), (21.2, 50.45), 1800),
 }
 LAYERS = ["s2cloudless-2020_3857"]
 out = {}
+ONLY = os.environ.get("ONLY")
 for name, ((w, s), (e, n), width) in REGIONS.items():
+    if ONLY and name not in ONLY.split(","): continue
     x0, y0 = merc(w, s); x1, y1 = merc(e, n)
     height = round(width * (y1 - y0) / (x1 - x0))
     ok = False
