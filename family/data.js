@@ -172,7 +172,7 @@ window.FAMILY = {
         { name: "Aunt Joanna and Aunt Beatrice", where: "Mom’s sisters",
           text: "Grandpa Marian and Grandma Mary’s other daughters.", src: "Jakub" },
         { name: "Maciek, Mikołaj and Mateusz", where: "Chicago",
-          text: "Cousins on Mom’s side. Which aunt is their mom is still to fill in.", src: "Jakub" },
+          text: "Jakub’s second cousins on Mom’s side, so their parent is one of Mom’s cousins. Which branch they come from is still to fill in.", src: "Jakub" },
         { name: "Cousins in London", where: "London",
           text: "Paula, Jagoda and Kamila, the family of Grandma Mary’s sister or brother who moved to London.", src: "Jakub" }
       ],
@@ -205,9 +205,9 @@ window.FAMILY = {
     nagorzanski: { couple: "Marian + Mary", sub: "Grandpa and Grandma", kids: [
       { name: "Agnes", sub: "Mom", main: true },
       { name: "Joanna", sub: "Aunt" },
-      { name: "Beatrice", sub: "Aunt" },
-      { name: "Joanna or Beatrice?", sub: "which aunt: to confirm", unsure: true, kids: [ { name: "Maciek", sub: "cousin · Chicago" }, { name: "Mikołaj", sub: "cousin · Chicago" }, { name: "Mateusz", sub: "cousin · Chicago" } ] }
+      { name: "Beatrice", sub: "Aunt" }
     ], sibs: [
+      { name: "Great-uncle or aunt?", sub: "to confirm", unsure: true, kids: [ { name: "Mom’s cousin?", sub: "to confirm", unsure: true, kids: [ { name: "Maciek", sub: "2nd cousin" }, { name: "Mikołaj", sub: "2nd cousin" }, { name: "Mateusz", sub: "2nd cousin" } ] } ] },
       { name: "Józef + Maria", sub: "Grandpa’s brother", kids: [ { name: "Raphael", sub: "Mom’s cousin" }, { name: "Maggie", sub: "Mom’s cousin" }, { name: "Alexandra", sub: "Mom’s cousin" } ] },
       { name: "Janusz", sub: "Grandpa’s brother" },
       { name: "Franciszek", sub: "Grandpa’s brother" },
