@@ -1,0 +1,21 @@
+name: Fetch satellite images for the family page
+on:
+  push:
+    branches: [claude/family-imagery]
+    paths: [fetch.py, .github/workflows/family-imagery.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add imagery
+          git commit -m "family page: satellite images" || echo nothing
+          git push
