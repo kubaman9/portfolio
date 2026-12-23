@@ -258,7 +258,8 @@ function drawFan() {
     const r1 = rad(g - 1), r2 = rad(g), N = 2 ** g, fade = Math.max(.45, 1 - (g - 1) * .07);
     for (let k = 0; k < N; k++) {
       const n = N + k, a1 = Math.PI - k / N * Math.PI, a2 = Math.PI - (k + 1) / N * Math.PI, id = AHN[n];
-      const isLead = id && (weak(linkGrade(AHN[n >> 1])) || !!(P[AHN[n >> 1]]?.parents?.viaLead));
+      const cpar = P[AHN[n >> 1]]?.parents || {}, side = n & 1 ? 'mother' : 'father', sg = cpar[side + 'Grade'] || cpar.grade;
+      const isLead = id && (weak(sg) || !!(cpar[side + 'Lead'] || (!cpar[side + 'Grade'] && cpar.viaLead)));
       const show = id && (fanLeads || !isLead);
       const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);
       const d = `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`;
@@ -267,7 +268,7 @@ function drawFan() {
       const am = (a1 + a2) / 2, rm = (r1 + r2) / 2, [tx, ty] = pt(rm, am), arcLen = (a1 - a2) * rm, depth = r2 - r1;
       let txt = '';
       if (show) {
-        const nm1 = P[id].given || '', nm2 = P[id].surname || '', dt = lifeDates(id) === 'Living' ? '' : lifeDates(id);
+        const unk = P[id].given === '?', nm1 = unk ? (P[id].surname || '') : (P[id].given || ''), nm2 = unk ? 'first name unknown' : (P[id].surname || ''), dt = lifeDates(id) === 'Living' ? '' : lifeDates(id);
         if (g <= 3) { // names follow the ring, like a printed fan chart
           const fs = Math.min(g === 1 ? 30 : 24, arcLen / Math.max(nm1.length, 4) * 1.55), pid = 'ap' + n, pid2 = 'aq' + n;
           const arc = (r, id2) => { const [p1x, p1y] = pt(r, a1 - .02), [p2x, p2y] = pt(r, a2 + .02); return `<path class="tp" id="${id2}" d="M${p1x},${p1y} A${r},${r} 0 0 1 ${p2x},${p2y}" fill="none"/>`; };
@@ -282,7 +283,7 @@ function drawFan() {
       let lk = null;
       if (!show && g < G) { const ch = AHN[n >> 1]; lk = ch && A.leads.find(l => (l.people || []).includes(ch) && l.grade !== 'Disproven' && !(id && l.people.includes(id))); }
       if (lk && arcLen > 26) { let rot = g <= 3 ? -(am * 180 / Math.PI - 90) : -am * 180 / Math.PI + (am > Math.PI / 2 ? 180 : 0); txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text class="lkt" font-size="${g <= 3 ? 14 : 11}">${n & 1 ? 'Mother' : 'Father'}? · lead</text></g>`; }
-      const tip = lk ? `Not found yet · lead: ${lk.claim}` : show ? `${name(id)} · ${rel(id)}${lifeDates(id) && lifeDates(id) !== 'Living' ? ' · ' + lifeDates(id) : ''}${isLead ? ' · lead (' + linkGrade(AHN[n >> 1]) + ')' : ''}` : `${n & 1 ? 'Mother' : 'Father'} not found yet`;
+      const tip = lk ? `Not found yet · lead: ${lk.claim}` : show ? `${name(id)} · ${rel(id)}${lifeDates(id) && lifeDates(id) !== 'Living' ? ' · ' + lifeDates(id) : ''}${isLead ? ' · lead (' + sg + ')' : ''}` : `${n & 1 ? 'Mother' : 'Father'} not found yet`;
       paths += `<g class="sl${show ? (isLead ? ' lead' : '') : ' empty'}${lk ? ' lk' : ''}${show && id === fanHL ? ' hl' : ''}" data-tip="${esc(tip)}" ${show ? `data-person="${esc(id)}"` : ''}><path d="${d}" style="fill:${show ? (isLead ? `url(#hatch-${c})` : cc) : '#efeae0'};fill-opacity:${show ? fade : 1}"/>${txt}</g>`;
     }
   }
