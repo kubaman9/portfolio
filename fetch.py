@@ -6,7 +6,7 @@ def merc(lon, lat):
     y = math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R
     return x, y
 REGIONS = {
-  "world":   ((-130, 15), (45, 70), 2000),
+  "world":   ((-130, -8), (45, 78), 2000),
   "poland":  ((11.5, 47.0), (26.5, 56.5), 1600),
   "masovia": ((19.4, 51.2), (23.5, 53.4), 1600),
   "elk":     ((20.9, 53.0), (23.8, 54.6), 1400),
