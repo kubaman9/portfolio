@@ -134,6 +134,10 @@ window.FAMILY = {
           text: "Two couples, Szymon and Elżbieta, and Piotr and Zofia, baptize 17 children at Wietrzychowice in 25 years. Almost every Nagórzański baby for the next 160 years is born in Siedliszowice.",
           more: "Siedliszowice belonged to the parish of Wietrzychowice, so families brought their babies there to be baptized. Two couples in these years, Szymon and Elżbieta, and Piotr and Zofia, are probably brothers or cousins, but the books don’t say. From here on almost every Nagórzański baby in the records comes from Siedliszowice.",
           then: "Siedliszowice is 7 km from the Wietrzychowice church, a long walk with a newborn." },
+        { year: "1668", title: "Grandma Mary’s family, the Bratkos", box: [[20.55, 50.13], [20.9, 50.26]], focus: ["siedliszowice", "wietrzychowice"],
+          text: "Grandma Mary was born a Bratko. Bratko babies were baptized at Wietrzychowice from 1668, and by 1673 Bratkos lived in Siedliszowice, the same village as the Nagórzańskis.",
+          more: "The Bratkos show up in the same parish books as the Nagórzańskis, mostly in the villages of Sikorzyce and Siedliszowice, and later in Wietrzychowice itself. In 1808 to 1817, for example, Tadeusz Bratko and Marianna Piotrek baptized three sons in Siedliszowice. So the two families were neighbors for centuries before Grandpa Marian and Grandma Mary married. Which Bratkos are Grandma’s direct ancestors is still to work out.",
+          then: "Bratko sounds like a pet form of brat, the Polish word for brother." },
         { year: "1797 to 1824", title: "Błażej’s seven sons", box: [[20.6, 50.15], [20.9, 50.26]], focus: ["siedliszowice"],
           text: "Błażej Nagurzański marries Agata Rusinowska in 1797. A Błażej, probably the same man after Agata died, marries Marianna Noga in 1810. Between them, seven sons are baptized in Siedliszowice by 1824.",
           more: "Błażej is the first ancestor whose family we can follow child by child. He married twice, and the books show seven sons: Filip, Sebastian, Jan, Wawrzyniec, Tomasz, Kacper and Gabriel. Public family trees online pick up some of their families. A Geni tree says Filip died in 1860, and a MyHeritage tree has a Tomasz with five children. Those online trees are guesses until they’re matched to the parish books.",
@@ -148,15 +152,15 @@ window.FAMILY = {
           then: "The church has a famous image of the Virgin Mary and is still a pilgrimage site." },
         { year: "1888 to 1919", title: "The Bucze Nagórzańskis", box: [[20.75, 50.08], [21.05, 50.22]], focus: ["odporyszow", "zabno"],
           text: "Stanisław Nagórzański and Agnieszka Masłoń have four sons in Bucze, in Odporyszów parish. Their son Paweł has Jan in 1915, Zofia in 1917 and Władysław in 1919, the newest Nagórzańskis in the index.",
-          more: "By the late 1800s part of the family had moved a few kilometres east, to Bucze in Odporyszów parish. Stanisław and Agnieszka raised four sons there. Their son Paweł married Kunegunda Baliga, and their children Jan (1915) and Władysław (1919) are the right age to be Grandpa Marian’s father. These are the last Nagórzański baptisms open to the public, because newer books stay closed for 100 years.",
+          more: "By the late 1800s part of the family had moved a few kilometres east, to Bucze in Odporyszów parish. Stanisław and Agnieszka raised four sons there. Their son Paweł married Kunegunda Baliga and had Jan (1915), Zofia (1917) and Władysław (1919). Grandpa Marian’s dad was Józef. No Józef shows up here, but books after 1926 are still closed, so Józef may be a younger son of Paweł. That is a guess.",
           then: "In May 1915 the Gorlice–Tarnów offensive, one of the biggest battles of World War I in the east, began south of Tarnów. Poland became independent in 1918." },
         { year: "1912 to 1978", title: "A Siedliszowice boy in Kraków", box: [[19.85, 49.98], [20.95, 50.3]], focus: ["siedliszowice", "krakow"], arcs: [["siedliszowice", "krakow"]],
           text: "Józef Nagórzański, born in Siedliszowice in 1912, went from factory worker in Kraków to head of the Kraków regional council (1955 to 1972) and a member of parliament. He is buried in the Avenue of the Meritorious at Rakowicki Cemetery. How he is related is a guess, but Siedliszowice is a small village.",
           more: "Józef Nagórzański was born in Siedliszowice in 1912. After training as a technician he worked in a machine factory in Kraków, then became a leader in the ruling Communist party of the time. From 1955 to 1972 he chaired the Kraków regional council, and he sat in the national parliament from 1957 to 1976. He is buried in the Avenue of the Meritorious at Rakowicki Cemetery in Kraków. Siedliszowice is small, so he was very likely a relative, but we haven’t found the link.",
           then: "Kraków is about 60 km west of Siedliszowice." },
         { year: "Agnes", title: "Across the Atlantic", box: [[-95, 36], [28, 60]], focus: ["wietrzychowice", "mtprospect"], arcs: [["wietrzychowice", "mtprospect"]],
-          text: "Mom, Agnes, born a Nagórzańska, daughter of Marian and Mary. From Wietrzychowice to Mount Prospect, about 4,760 miles.",
-          more: "Like many families from around Tarnów, the Nagórzańskis came to the Chicago area. Grandpa Marian’s brother Józef also settled there, while two more brothers, Janusz and Franciszek, stayed in Poland.",
+          text: "Mom, Agnes, born a Nagórzańska, daughter of Marian and Mary. Grandpa Marian came to America in 1975. From Wietrzychowice to Mount Prospect, about 4,760 miles.",
+          more: "Like many families from around Tarnów, the Nagórzańskis came to the Chicago area, Grandpa Marian in 1975. Grandpa Marian’s brother Józef also settled there, while two more brothers, Janusz and Franciszek, stayed in Poland.",
           then: "" },
         { year: "Now", title: "Mount Prospect", box: [[-88.1, 41.98], [-87.8, 42.15]], focus: ["mtprospect"],
           text: "Where Jakub grew up, 363 years after the first Nagórzański wedding at Gręboszów.",
@@ -185,6 +189,7 @@ window.FAMILY = {
       ],
       records: [
         { year: 1663, text: "Wedding of Szymon Nagórzański and Małgorzata Wietrzyk, Gręboszów", url: GT + "06mp&rid=S&bdm=S&search_lastname=Nag%C3%B3rza%C5%84ski&search_lastname2=&from_date=&to_date=&exac=&rpp1=&ordertable=" },
+        { year: 1668, text: "Bratko baptisms in Wietrzychowice parish: Sikorzyce and Siedliszowice", url: GT + "06mp&rid=B&bdm=B&search_lastname=Bratko&search_lastname2=&from_date=&to_date=&exac=1" },
         { year: 1669, text: "Nagórzański baptisms in Siedliszowice, 1669 to 1830", url: GT + "06mp&rid=B&bdm=B&search_lastname=Nag%C3%B3rza%C5%84ski&search_lastname2=&from_date=&to_date=&exac=" },
         { year: 1832, text: "Nagórzański baptisms, 1832 to 1919, Siedliszowice and Bucze", url: GT + "06mp&rid=B&bdm=B&search_lastname=Nag%C3%B3rza%C5%84ski&search_lastname2=&from_date=1831&to_date=&exac=" }
       ]
@@ -212,7 +217,7 @@ window.FAMILY = {
       { name: "Janusz", sub: "Grandpa’s brother" },
       { name: "Franciszek", sub: "Grandpa’s brother" },
       { name: "Grandma’s sibling", sub: "moved to London · to confirm", unsure: true, kids: [ { name: "Paula", sub: "cousin · London" }, { name: "Jagoda", sub: "cousin · London" }, { name: "Kamila", sub: "cousin · London" } ] }
-    ], roots: [ { name: "Jan or Władysław?", sub: "born 1915 or 1919 · guess" }, { name: "Paweł Nagórzański", sub: "born 1889, Bucze" }, { name: "Stanisław + Agnieszka", sub: "1880s, Bucze" }, { name: "Siedliszowice", sub: "Nagórzańskis since 1669" } ] },
+    ], roots: [ { name: "Józef Nagórzański", sub: "Grandpa Marian’s dad" }, { name: "Paweł Nagórzański?", sub: "born 1889, Bucze · guess" }, { name: "Stanisław + Agnieszka", sub: "1880s, Bucze" }, { name: "Siedliszowice", sub: "Nagórzańskis since 1669" } ] },
     me: { name: "Jakub", sub: "Mount Prospect · Indiana University", sibs: [ { name: "Sofia", sub: "sister" } ] },
     // Branches read from the parish books; anything from public online trees is labeled as a guess.
     branches: [
@@ -237,15 +242,16 @@ window.FAMILY = {
   // Where the public records stop, and why.
   trail: [
     ["Polish birth records stay closed for 100 years, marriages and deaths for 80", "So nobody born after 1926 can be looked up, which covers the grandparents’ generation."],
-    ["Nagórzański side", "The newest public records are the Bucze baptisms of 1915 to 1919. Jan and Władysław, sons of Paweł, are the right age to be Grandpa Marian’s dad."],
+    ["Nagórzański side", "Grandpa Marian’s dad was Józef. The newest open records are the Bucze baptisms of 1915 to 1919, with no Józef yet. He may have been born after 1919, maybe as a son of Paweł. Grandma Mary’s family, the Bratkos, go back to 1668 in the same parish."],
     ["Kiełczewski side", "Nothing near Żabno is indexed after 1942, and no Kiełczewski records from the Ełk area are indexed at all. Grzegorz and Stanisława (1942) are the best guess for Grandpa Jan’s parents."],
     ["American records", "Immigration and naturalization indexes (FamilySearch, Ellis Island) need a free account to search, and records of recent arrivals are not public."]
   ],
   questions: [
-    "Grandpa Marian: what were your parents’ names? Were they from Bucze or Siedliszowice?",
+    "Grandpa Marian: when and where was your dad Józef born, and what was your mom’s name?",
+    "Grandma Mary: what were your parents’ names, and which village were the Bratkos from?",
     "Grandma Krystyna or Dad: what were Grandpa Jan’s parents’ names, and who first lived in Ełk?",
     "Grandma Krystyna or Dad: were Grandpa Jan’s parents Grzegorz and Stanisława? Did he have a brother Andrzej?",
-    "Is Józef Nagórzański (1912 to 1978), from Siedliszowice, a relative?",
+    "Is Józef Nagórzański (1912 to 1978), from Siedliszowice, a relative, or even the same Józef as Grandpa Marian’s dad?",
     "Who moved to the Chicago area first, and what year?",
     "Are there old photos, letters or prayer cards in a drawer somewhere?"
   ]
