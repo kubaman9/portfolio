@@ -132,7 +132,7 @@ function renderPPTab() {
   const id = ppId, p = P[id], box = $('pptab'); let h = '';
   document.querySelectorAll('#pp [data-pptab]').forEach(b => b.classList.toggle('on', b.dataset.pptab === ppTab));
   if (p.living && ppTab !== 'family') {
-    h = `<p class="sub" style="margin-top:6px">Living family: this archive keeps only names and relationships for living people.</p>`;
+    h = `<p class="sub" style="margin-top:6px">Still living: this archive keeps only names and relationships for living people.</p>`;
   } else if (ppTab === 'story') {
     const ss = personSources(id).filter(srcImg);
     h += p.story ? `<p>${esc(p.story)}</p>` : '<p class="sub">No story written yet.</p>';
@@ -441,7 +441,7 @@ function renderStory() {
     <div class="book"><nav class="rail" id="rail">${secs.map(s => `<a href="#story/${esc(s.id)}" data-sec="${esc(s.id)}">${esc(s.title)}</a>`).join('')}</nav>
     <article class="paper"><h1>${esc(S.title || 'Our family')}</h1>${S.dek ? `<p class="dek">${esc(S.dek)}</p>` : ''}${body || '<p>The long-form story is written after each research round.</p>'}
     ${fn.length ? `<ol class="fn">${fn.map((id, i) => { const s = SRC[id]; return `<li id="fn-${i + 1}">${esc(s.title)}. ${esc([s.archive, s.ref].filter(Boolean).join(', '))}. ${s.imageStatus === 'read' ? 'Original scan read.' : s.imageStatus === 'no-scan-online' ? 'No scan online; index only.' : 'Index only.'}${s.index_url ? ` <a href="${esc(s.index_url)}" target="_blank" rel="noopener noreferrer">Index</a>` : ''}${s.image_url ? ` · <a href="${esc(s.image_url)}" target="_blank" rel="noopener noreferrer">Scan</a>` : ''}</li>`; }).join('')}</ol>` : ''}
-    <p class="fn">Compiled ${esc(A.built)}. Living family members appear by name only.</p></article></div>${topBtn()}`);
+    <p class="fn">Compiled ${esc(A.built)}. Family members who are still living appear by name only.</p></article></div>${topBtn()}`);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('#rail a').forEach(a => a.classList.toggle('on', 'st-' + a.dataset.sec === e.target.id)); }), {rootMargin: '-30% 0px -60% 0px'});
   document.querySelectorAll('.paper section').forEach(s => io.observe(s));
 }
