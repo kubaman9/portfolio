@@ -40,7 +40,7 @@
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .card{position:relative;background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid transparent;text-align:left;padding:0;color:var(--ink);font:inherit;display:flex;flex-direction:column}
 .card:hover{border-color:var(--line)}
-.card .th{aspect-ratio:4/3;background:#1a070c center/cover no-repeat;display:flex;align-items:flex-end;padding:10px;position:relative}
+.card .th{width:100%;flex:none;aspect-ratio:4/3;background:#1a070c center/cover no-repeat;display:flex;align-items:flex-end;padding:10px;position:relative}
 .card .th.paper{background:repeating-linear-gradient(0deg,#2d0f16 0 22px,#331219 22px 23px);align-items:center;justify-content:center;text-align:center;color:var(--soft);font:italic 600 14px Fraunces,serif;padding:14px}
 .card .th .k{position:absolute;left:8px;top:8px}
 .card .cap{padding:9px 11px 11px;border-top:3px solid var(--c,var(--line))}

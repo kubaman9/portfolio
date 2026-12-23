@@ -334,7 +334,7 @@ function renderSide(id) {
   $('s-srcs').innerHTML = s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
   $('s-recs').innerHTML = s.records.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${r.year}</b><span>${esc(r.text)}</span></a>`).join('');
   const other = SK.find(k => k !== id);
-  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#tree">See the family tree</a>`;
+  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#tree">See the family tree</a><a class="btn" href="#records">All the records</a><a class="btn" href="#fan">Fan chart</a>`;
   initMap(); view = null;
   io?.disconnect();
   let cur = -1;
