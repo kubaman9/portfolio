@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#22090f;--card:#3a141d;--card2:#2d0f16;--ink:#fbeff1;--soft:#d8b9bf;--line:#5a2732;--red:#ff5a6a;--pine:#8fd4b4;--snow:#fff;--land:#4a1b25;--pl:#6e2433}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+h1{font-size:clamp(36px,10vw,58px)}h2{font-size:clamp(28px,7vw,40px)}h3{font-size:21px}
+p{margin:0 0 10px}a{color:var(--pine)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+button,.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+/* home */
+.home{min-height:100svh;display:flex;flex-direction:column;padding:28px 0 22px}
+.home .t{padding:0 18px 18px;max-width:1100px;margin:0 auto;width:100%}
+.home .t p{color:var(--soft);margin-top:10px;max-width:30em}
+.doors{flex:1;display:grid;gap:12px;padding:0 18px;max-width:1100px;margin:0 auto;width:100%}
+@media(min-width:760px){.doors{grid-template-columns:1fr 1fr}}
+.door{border-radius:22px;padding:22px;text-decoration:none;color:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;min-height:30svh;position:relative;overflow:hidden}
+.door.k{background:var(--red)}.door.n{background:var(--pine)}
+.door small{font-weight:600;font-size:14px;opacity:.85}
+.door b{font:700 clamp(34px,10vw,54px)/1 Fraunces,serif;margin:4px 0 6px}
+.door span{font-size:15px;max-width:26em}
+.door i{position:absolute;right:18px;top:16px;font:400 15px Inter;font-style:normal;opacity:.8}
+.door::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:2px solid #0002;box-shadow:0 0 0 22px #0000000d,0 0 0 48px #00000008}
+.treelink{margin:14px auto 0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 18px}
+/* side */
+.bar{position:sticky;top:0;z-index:1001;background:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.bar a{flex:none;min-height:38px;padding:0 14px;font-size:14px}
+.bar a.on{background:var(--snow);color:var(--bg);border-color:var(--snow)}
+.head{padding:22px 0 10px}
+.head .who{font-weight:600;font-size:14px}
+.k .who,.k h1{color:var(--red)}.n .who,.n h1{color:var(--pine)}
+.story{position:relative}
+.stage{position:sticky;top:55px;height:50vh;z-index:3;background:var(--bg)}
+#map{position:absolute;inset:0;overflow:hidden;background:#0b1622;touch-action:pan-y}
+#map .lay{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;transition:opacity .6s;opacity:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+#map .lay.vis{opacity:1}#map .lay.base{opacity:1}
+#map svg.arcs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map .pw,#map .gw{position:absolute;left:0;top:0;will-change:transform}
+#map .attr{position:absolute;right:6px;bottom:4px;font-size:9px;color:#fffb;text-shadow:0 1px 2px #000;pointer-events:none}
+.yc{position:absolute;left:12px;bottom:14px;z-index:5;font:700 28px/1 Fraunces,serif;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}
+.chs{position:relative;z-index:1;padding-bottom:28vh}
+.ch{min-height:64vh;padding:14px 0}
+.ch .box{background:var(--card);border-radius:16px;padding:16px 18px;border-left:5px solid var(--snow);max-width:32em}
+.k .ch .box{border-left-color:var(--red)}.n .ch .box{border-left-color:var(--pine)}
+.ch .y{font-size:13px;font-weight:600;color:var(--soft)}
+.ch h3{margin:2px 0 8px}
+.ch .then{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin:8px 0 0}
+.ch details.more{margin:6px 0 0}.ch details.more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);list-style:none;padding:6px 0}.ch details.more summary::-webkit-details-marker{display:none}.ch details.more summary::after{content:" ＋"}.ch details.more[open] summary::after{content:" −"}.ch details.more p{margin:4px 0 0;font-size:15px}
+.ch .then::before{content:"Meanwhile · ";font-weight:600;color:var(--ink)}
+@media(min-width:900px){.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+ .stage{grid-column:2;grid-row:1;height:calc(100vh - 55px)}.chs{grid-column:1;grid-row:1;padding:16vh 24px 40vh}.ch{min-height:80vh;display:flex;align-items:center}}
+.vland{fill:#4a1b25;stroke:#22090f}
+.pin{display:flex;align-items:center;gap:6px;white-space:nowrap;transform:translate(-7px,-7px)}
+.pin s{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff;text-decoration:none;box-shadow:0 0 0 2px #0006}
+.pin.family s{background:#fff}.pin.record s{background:var(--pine)}.pin.lead s{background:var(--red)}
+.pin b{font:600 13px Inter;color:#fff;background:#000a;padding:1px 6px;border-radius:6px;opacity:0;transition:opacity .4s}
+.pin.on b{opacity:1}.pin.on s{animation:pulse 1.8s ease-out infinite}
+.pin.dim{opacity:.55}
+.geo{font:italic 500 12px Inter;color:#cfe8ff;text-shadow:0 1px 3px #000;white-space:nowrap;transform:translate(-50%,-50%)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fff9}100%{box-shadow:0 0 0 16px #fff0}}
+.arc{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+section{padding:34px 0;border-top:1px solid var(--line)}
+.lede{color:var(--soft);max-width:36em}
+.guide{display:grid;gap:14px}
+.say{background:var(--card);border-radius:16px;padding:16px}
+.say b{display:block;font:700 30px/1.1 Fraunces,serif;margin-top:4px}
+.k .say b{color:var(--red)}.n .say b{color:var(--pine)}
+.letters{display:grid;gap:8px}
+.letters div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px}
+.letters code{font:700 22px Fraunces,serif;color:var(--snow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{background:var(--card);border-radius:20px;padding:6px 12px}
+.chips b{margin-left:6px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 26px/1 Fraunces,serif}
+.stat span{font-size:13px;color:var(--soft)}
+.bars{display:grid;gap:6px;margin-top:12px}
+.br{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.br i{display:block;height:18px;border-radius:9px;background:var(--snow)}
+.k .br i{background:var(--red)}.n .br i{background:var(--pine)}
+.br i.z{background:none!important;border:1px dashed var(--line);width:100%!important}
+.br em{font-style:normal;color:var(--soft)}
+.recs{display:grid;gap:8px;margin-top:12px}
+.recs a{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;background:var(--card);border-radius:12px;padding:12px;color:var(--ink);text-decoration:none}
+.recs a b{font:700 18px Fraunces,serif}
+.cous{display:grid;gap:10px;margin-top:12px}
+.cou{background:var(--card);border-radius:14px;padding:14px 16px}
+.cou small{display:block;color:var(--soft);font-size:13px}.cou .w{font-weight:600;color:var(--soft);font-size:14px}
+.srcs{display:grid;gap:6px;margin-top:8px}.srcs a{color:var(--ink);font-size:14px;text-decoration:none;display:block;padding:8px 12px;background:var(--card2);border-radius:10px}
+.srcs a::before{content:"✓ ";color:var(--pine);font-weight:700}
+.next{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+/* tree */
+.treewrap{overflow-x:auto;margin-top:16px;-webkit-overflow-scrolling:touch}
+.treewrap svg{display:block;margin:0 auto}
+#ftree text{text-anchor:middle;font-family:Inter,sans-serif;paint-order:stroke;stroke:#22090f;stroke-width:4px}
+#ftree .ln{font-size:13px;font-weight:600;fill:#fff}#ftree .ls{font-size:11px;fill:#d8b9bf}
+#ftree .rn1{font-size:12px;font-weight:600;fill:#fff;stroke:none}#ftree .rn2{font-size:10px;fill:#d8b9bf;stroke:none}
+#ftree .tl{text-anchor:start;font-size:12px;fill:#d8b9bf;stroke:none}
+#ftree .side{font:700 20px Fraunces,serif}#ftree .side.k{fill:var(--red)}#ftree .side.n{fill:var(--pine)}
+.tree{display:grid;gap:22px;margin-top:20px;max-width:760px}
+.trow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trow.one{grid-template-columns:minmax(0,1fr);justify-items:center}
+.tn{position:relative;background:var(--card);border-radius:14px;padding:10px 12px;border-top:4px solid var(--snow);width:100%;max-width:340px;justify-self:center}
+.tn.unsure{background:transparent;border:1px dashed var(--line);border-top:4px dashed var(--line)}
+.tn b{display:block}.tn small{color:var(--soft);font-size:13px}
+.tn::after{content:"";position:absolute;left:50%;top:100%;height:22px;border-left:2px solid var(--line)}
+.tn.unsure::after{border-left-style:dashed}
+.trow:last-child .tn::after{display:none}
+.tn.me{background:var(--snow);color:var(--bg);border-top-color:var(--snow);text-align:center}
+.tn.me small{color:#7a4a53}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--soft);margin-right:6px;vertical-align:4px}
+.legend span.d::before{border-top-style:dashed}
+.otree,.otree ul{list-style:none;margin:0;padding-left:18px}.otree{padding-left:0;margin-top:10px}
+.otree li{position:relative;padding:4px 0 4px 14px;border-left:2px solid var(--pine)}
+.otree li:last-child{border-left-color:transparent}
+.otree li::before{content:"";position:absolute;left:-2px;top:0;width:12px;height:18px;border-left:2px solid var(--pine);border-bottom:2px solid var(--pine);border-bottom-left-radius:6px}
+.otree .nd{display:inline-block;background:var(--card);border-radius:10px;padding:6px 10px}
+.otree .nd small{display:block;color:var(--soft)}
+details{background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+ol.q{padding-left:22px;margin:12px 0 0}ol.q li{margin-bottom:8px}
+footer{padding:24px 0 44px;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>/*LEAFLET_CSS*/</style>
+<style>/*ARCH_CSS*/</style>
+</head>
+<body>
+
+<div id="v-home" class="home">
+  <div class="t">
+    <h1 data-ui="homeTitle"></h1>
+    <p data-ui="homeLede"></p>
+  </div>
+  <div class="doors" id="doors"></div>
+  <div class="treelink"><a class="btn" href="#tree">See the whole family tree</a><a class="btn" href="#fan">Fan chart</a><a class="btn" href="#records">Records</a><a class="btn" href="#timeline">Timeline</a><a class="btn" href="#places">Places</a><a class="btn" href="#story">The story</a></div>
+</div>
+
+<div id="v-side" hidden>
+  <nav class="bar" id="nav"></nav>
+  <div class="wrap head"><div class="who" id="s-who"></div><h1 id="s-name"></h1><p class="lede" id="s-blurb" style="margin-top:8px"></p></div>
+  <div class="story">
+    <div class="stage"><div id="map"></div><div class="yc" id="yc"></div></div>
+    <div class="chs wrap" id="chs"></div>
+  </div>
+  <section><div class="wrap guide">
+    <h2>How to say it, and why it’s spelled that way</h2>
+    <div class="say"><span class="lede">Say it like</span><b id="g-say"></b></div>
+    <div class="letters" id="g-letters"></div>
+    <p id="g-meaning"></p>
+    <div><b>Spellings in the old records</b><div class="chips" id="g-seen"></div></div>
+  </div></section>
+  <section><div class="wrap">
+    <h2>By the numbers</h2>
+    <div class="stats" id="s-stats"></div>
+    <h3 style="margin-top:22px" id="b-title"></h3>
+    <div class="bars" id="s-bars"></div>
+    <p class="lede" id="b-note" style="margin-top:8px"></p>
+    <div id="s-names"></div>
+  </div></section>
+  <section><div class="wrap">
+    <h2>Cousins</h2>
+    <div class="cous" id="s-cous"></div>
+  </div></section>
+  <section><div class="wrap">
+    <h2>See the records</h2>
+    <p class="lede">Each one opens the index of Polish parish records where we found it.</p>
+    <div class="recs" id="s-recs"></div>
+    <h3 style="margin-top:24px">How we checked the history</h3>
+    <div class="srcs" id="s-srcs"></div>
+    <div class="next" id="s-next" style="margin-top:20px"></div>
+  </div></section>
+</div>
+
+<div id="v-tree" hidden>
+  <nav class="bar" id="nav2"></nav>
+  <div class="wrap head"><h1>The family tree</h1>
+    <p class="lede" style="margin-top:8px" data-ui="treeLede"></p>
+    <div class="legend"><span>known</span><span class="d">still to confirm</span></div>
+  </div>
+  <div class="treewrap" id="treewrap"><svg id="ftree" role="img" aria-label="Family tree"></svg></div>
+  <div class="wrap">
+    <h3 style="margin-top:26px">Cousins</h3>
+    <div class="cous" id="t-cous"></div>
+    <section style="border:0;padding-top:30px">
+      <h2>Where the trail stops</h2>
+      <p class="lede">I searched the free Polish parish index for both names in every region they lived in. Here is where the public records run out.</p>
+      <div class="cous" id="trail"></div>
+    </section>
+    <section style="border:0;padding-top:30px">
+      <h2>Branches from the parish books</h2>
+      <p class="lede" data-ui="branchesLede"></p>
+      <div id="branches"></div>
+    </section>
+    <section>
+      <h2>Questions for Christmas</h2>
+      <p class="lede">The missing links are in people’s memories. Ask these at the table:</p>
+      <ol class="q" id="qs"></ol>
+    </section>
+  </div>
+</div>
+
+<!--ARCH_HTML-->
+<footer><div class="wrap" data-ui="footer"></div></footer>
+
+<script>window.IMAGERY = /*IMAGERY*/;</script>
+<script>window.FAMILY = /*FAMILY*/; window.ARCHIVE = /*ARCHIVE*/;</script>
+<script>
+{
+const F = window.FAMILY, PL = F.places, S = F.sides;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const SK = Object.keys(S), cls = {[SK[0]]: 'k', [SK[1]]: 'n'};
+document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = (F.ui || {})[el.dataset.ui] || ''; }); if (F.ui && F.ui.title) document.title = F.ui.title;
+
+/* ---- home ---- */
+$('doors').innerHTML = Object.entries(S).map(([id, s]) => `<a class="door ${cls[id]}" href="#${id}">
+  <i>${esc(s.guide.say)}</i><small>${esc(s.who)}</small><b>${esc(s.polish)}</b><span>${esc(s.blurb)}</span></a>`).join('');
+const navHtml = cur => [['home', 'Home'], ...SK.map(k => [k, S[k].polish]), ['tree', 'Family tree'], ['fan', 'Fan chart'], ['records', 'Records'], ['timeline', 'Timeline'], ['places', 'Places'], ['story', 'The story']]
+  .map(([h, t]) => `<a class="btn${h === cur ? ' on' : ''}" href="#${h === 'home' ? '' : h}">${t}</a>`).join('') + '<button class="btn srch" type="button" data-search>Search <kbd>⌘K</kbd></button>';
+window.navHtml = navHtml;
+
+/* ---- map: plain satellite pictures moved with CSS transforms, no map library ---- */
+const RAD = Math.PI / 180, Ym = lat => Math.log(Math.tan(Math.PI / 4 + lat * RAD / 2));
+const R = F.imagery.map(([n, [[s, w], [nn, e]]]) => ({n, w, e, yn: Ym(nn), ys: Ym(s), area: (e - w) * (Ym(nn) - Ym(s))}))
+  .sort((a, b) => b.area - a.area); // biggest (world) first, so it sits at the bottom
+const WORLD = R[0];
+let mapEl, svgEl, view = null, anim = 0, pins = {}, labels = [], arcPts = [], io;
+function initMap() {
+  if (mapEl) return;
+  mapEl = $('map');
+  R.forEach((r, i) => { const im = document.createElement('img'); im.className = 'lay' + (i ? '' : ' base'); im.alt = ''; im.decoding = 'async';
+    im.src = (window.IMAGERY && IMAGERY[r.n]) || ('img/' + r.n + '.jpg'); r.el = im; mapEl.appendChild(im); });
+  svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgEl.setAttribute('class', 'arcs'); mapEl.appendChild(svgEl);
+  F.geoLabels.forEach(([t, la, lo, max]) => { const d = document.createElement('div'); d.className = 'gw'; d.innerHTML = `<div class="geo">${esc(t)}</div>`;
+    mapEl.appendChild(d); labels.push({d, lo, y: Ym(la), max: max || (/river|Lake Ełk/.test(t) ? 5 : 200), min: /Ocean/.test(t) ? 25 : 0}); });
+  for (const [id, p] of Object.entries(PL)) { const d = document.createElement('div'); d.className = 'pw'; d.innerHTML = `<div class="pin ${p.status}"><s></s><b>${esc(p.name)}</b></div>`;
+    mapEl.appendChild(d); pins[id] = {d, el: d.firstChild, lo: p.lon, y: Ym(p.lat)}; }
+  const a = document.createElement('div'); a.className = 'attr'; a.textContent = 'Sentinel-2 cloudless by EOX'; mapEl.appendChild(a);
+  addEventListener('resize', () => view && target && go(target, true));
+}
+// A view is [west lon, east lon, top Y, bottom Y] in Mercator units; lon is kept in degrees, Y converted with RAD.
+const size = () => [mapEl.clientWidth || 360, mapEl.clientHeight || 400];
+function fit([[w, s], [e, n]]) {
+  const [W, H] = size(); let cx = (w + e) / 2, cy = (Ym(n) + Ym(s)) / 2;
+  let dx = (e - w) * 1.25 + .05, dy = (Ym(n) - Ym(s)) * 1.25 / RAD + .05; // both in degree-like units
+  if (dx / dy < W / H) dx = dy * W / H; else dy = dx * H / W;
+  const mw = WORLD.e - WORLD.w, mh = (WORLD.yn - WORLD.ys) / RAD, k = Math.min(1, mw / dx, mh / dy); dx *= k; dy *= k;
+  cx = Math.min(Math.max(cx, WORLD.w + dx / 2), WORLD.e - dx / 2);
+  cy = Math.min(Math.max(cy, WORLD.ys + dy * RAD / 2), WORLD.yn - dy * RAD / 2);
+  return [cx - dx / 2, cx + dx / 2, cy + dy * RAD / 2, cy - dy * RAD / 2];
+}
+function draw(v) {
+  view = v; const [W, H] = size(), [w, e, yt, yb] = v, sx = W / (e - w), sy = H / (yt - yb);
+  const X = lo => (lo - w) * sx, Y = y => (yt - y) * sy;
+  R.forEach((r, i) => { const st = r.el.style; st.width = ((r.e - r.w) * sx).toFixed(1) + 'px'; st.height = ((r.yn - r.ys) * sy).toFixed(1) + 'px';
+    st.transform = `translate(${X(r.w).toFixed(1)}px,${Y(r.yn).toFixed(1)}px)`;
+    if (i) r.el.classList.toggle('vis', r.w <= w + 1e-6 && r.e >= e - 1e-6 && r.yn >= yt - 1e-6 && r.ys <= yb + 1e-6); });
+  for (const p of Object.values(pins)) p.d.style.transform = `translate(${X(p.lo).toFixed(1)}px,${Y(p.y).toFixed(1)}px)`;
+  const span = e - w;
+  labels.forEach(l => { const x = X(l.lo), y = Y(l.y); l.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    l.d.style.display = x > 0 && x < W && y > 0 && y < H && span <= l.max && span >= l.min ? '' : 'none'; });
+  svgEl.innerHTML = arcPts.map(pts => `<path class="arc" d="M${pts.map(([la, lo]) => X(lo).toFixed(1) + ',' + Y(Ym(la)).toFixed(1)).join('L')}"/>`).join('');
+}
+let target = null;
+function go(box, now) {
+  target = box; const to = fit(box);
+  cancelAnimationFrame(anim);
+  if (now || reduce || !view) return draw(to);
+  const from = view.slice(), t0 = performance.now(), dur = 1500;
+  const zf = Math.log((from[1] - from[0]) / (to[1] - to[0])); // zoom out a little in the middle when the jump is long
+  const cf = [(from[0] + from[1]) / 2, (from[2] + from[3]) / 2], ct = [(to[0] + to[1]) / 2, (to[2] + to[3]) / 2];
+  const wf = from[1] - from[0], hf = from[2] - from[3], wt = to[1] - to[0], ht = to[2] - to[3];
+  const hop = Math.min(1.2, Math.hypot(ct[0] - cf[0], (ct[1] - cf[1]) / RAD) / Math.max(wf, wt));
+  const step = now2 => {
+    const f = Math.min(1, (now2 - t0) / dur), q = f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+    const g = Math.exp(Math.log(wf) + (Math.log(wt) - Math.log(wf)) * q) * (1 + hop * Math.sin(Math.PI * q) * .8);
+    const ar = hf / wf + (ht / wt - hf / wf) * q, mw = WORLD.e - WORLD.w, mh = WORLD.yn - WORLD.ys;
+    const ww = Math.min(g, mw, mh / ar), hh = ww * ar, cx = cf[0] + (ct[0] - cf[0]) * q, cy = cf[1] + (ct[1] - cf[1]) * q;
+    let v = [cx - ww / 2, cx + ww / 2, cy + hh / 2, cy - hh / 2];
+    // keep inside the world picture
+    const sh = Math.max(0, WORLD.w - v[0]) - Math.max(0, v[1] - WORLD.e), sv = Math.max(0, WORLD.ys - v[3]) - Math.max(0, v[2] - WORLD.yn);
+    v = [v[0] + sh, v[1] + sh, v[2] + sv, v[3] + sv];
+    draw(f < 1 ? v : to); if (f < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+const slerp = (a, b, n = 64) => { // great-circle points between two [lat, lon]
+  const r = Math.PI / 180, [la1, lo1, la2, lo2] = [a[0] * r, a[1] * r, b[0] * r, b[1] * r];
+  const d = 2 * Math.asin(Math.sqrt(Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin((lo2 - lo1) / 2) ** 2));
+  if (d < 1e-6) return [a, b];
+  return Array.from({length: n + 1}, (_, i) => { const f = i / n, A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+    const x = A * Math.cos(la1) * Math.cos(lo1) + B * Math.cos(la2) * Math.cos(lo2), y = A * Math.cos(la1) * Math.sin(lo1) + B * Math.cos(la2) * Math.sin(lo2), z = A * Math.sin(la1) + B * Math.sin(la2);
+    return [Math.atan2(z, Math.hypot(x, y)) / r, Math.atan2(y, x) / r]; }); };
+function show(side, i) {
+  const c = S[side].chapters[i]; $('yc').textContent = c.year;
+  const on = new Set(c.focus);
+  for (const [id, p] of Object.entries(pins)) { p.el.classList.toggle('on', on.has(id)); p.el.classList.toggle('dim', !on.has(id)); }
+  arcPts = (c.arcs || []).map(([a, b]) => slerp([PL[a].lat, PL[a].lon], [PL[b].lat, PL[b].lon]));
+  go(c.box);
+}
+
+/* ---- side page ---- */
+function renderSide(id) {
+  const s = S[id], v = $('v-side'); v.className = cls[id];
+  $('nav').innerHTML = navHtml(id);
+  $('s-who').textContent = s.who; $('s-name').textContent = s.polish; $('s-blurb').textContent = s.blurb;
+  $('chs').innerHTML = s.chapters.map((c, i) => `<div class="ch" data-i="${i}"><div class="box"><div class="y">${esc(c.year)}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.more ? `<details class="more"><summary>The full story</summary><p>${esc(c.more)}</p></details>` : ''}${c.then ? `<p class="then">${esc(c.then)}</p>` : ''}</div></div>`).join('');
+  $('g-say').textContent = s.guide.say;
+  $('g-letters').innerHTML = s.guide.letters.map(([l, t]) => `<div><code>${esc(l)}</code><span>${esc(t)}</span></div>`).join('');
+  $('g-meaning').textContent = s.guide.meaning;
+  $('g-seen').innerHTML = s.guide.seen.map(x => `<span>${esc(x)}</span>`).join('');
+  $('s-stats').innerHTML = s.stats.map(([b, t]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  $('b-title').textContent = s.bars.title; $('b-note').textContent = s.bars.note || '';
+  const mx = Math.max(...s.bars.rows.map(r => r[1]));
+  $('s-bars').innerHTML = s.bars.rows.map(([l, n]) => `<div class="br"><span>${esc(l)}</span><i class="${n ? '' : 'z'}" style="width:${n / mx * 100}%"></i><em>${n}</em></div>`).join('');
+  $('s-names').innerHTML = s.names ? `<h3 style="margin-top:22px">Most common baby names</h3><div class="chips">${s.names.map(([n, c]) => `<span>${esc(n)}<b>${c}</b></span>`).join('')}</div>` : '';
+  $('s-cous').innerHTML = s.cousins.map(c => `<div class="cou"><h3>${esc(c.name)}</h3><div class="w">${esc(c.where)}</div><p style="margin-top:6px">${esc(c.text)}</p>${c.src ? `<small>Source: ${esc(c.src)}</small>` : ''}</div>`).join('');
+  $('s-srcs').innerHTML = s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
+  $('s-recs').innerHTML = s.records.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${r.year}</b><span>${esc(r.text)}</span></a>`).join('');
+  const other = SK.find(k => k !== id);
+  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#tree">See the family tree</a>`;
+  initMap(); view = null;
+  io?.disconnect();
+  let cur = -1;
+  io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; if (i !== cur) { cur = i; show(id, i); } } }), {rootMargin: '-58% 0px -32% 0px'});
+  document.querySelectorAll('#chs .ch').forEach(el => io.observe(el));
+  cur = 0; setTimeout(() => show(id, 0), 80);
+}
+
+/* ---- tree page ---- */
+function renderTree() {
+  $('nav2').innerHTML = navHtml('tree');
+  drawTree();
+  const node = n => `<li><span class="nd"><b>${esc(n.name)}</b><small>${esc(n.sub || '')}</small></span>${n.kids ? `<ul>${n.kids.map(node).join('')}</ul>` : ''}</li>`;
+  $('branches').innerHTML = F.tree.branches.map((b, i) => `<details ${i ? '' : 'open'}><summary>${esc(b.title)}</summary><ul class="otree">${node(b.root)}</ul></details>`).join('');
+  $('t-cous').innerHTML = Object.values(S).flatMap(sd => sd.cousins.map(c => `<div class="cou"><div class="w">${esc(sd.who)}</div><h3>${esc(c.name)}</h3><small>${esc(c.where)}</small></div>`)).join('');
+  $('trail').innerHTML = F.trail.map(([t, d]) => `<div class="cou"><b>${esc(t)}</b><p style="margin:6px 0 0">${esc(d)}</p></div>`).join('');
+  $('qs').innerHTML = F.questions.map(q => `<li>${esc(q)}</li>`).join('');
+}
+
+/* ---- the drawn tree ---- */
+function drawTree() {
+  const T = F.tree, SP = 116, LV = [0, 120, 250, 370, 455], GROUND = 540, svgNS = 'http://www.w3.org/2000/svg';
+  // lay out leaves left to right; the first side reversed so its main child sits next to the middle
+  const TA = T[SK[0]], TB = T[SK[1]];
+  let x = 60; const nodes = [], links = [];
+  function lay(n, depth, side, parent) {
+    const me = {n, depth, side, unsure: n.unsure, main: n.main};
+    if (n.kids && n.kids.length) { const xs = n.kids.map(k => lay(k, depth + 1, side, me)); me.x = (Math.min(...xs) + Math.max(...xs)) / 2; }
+    else { me.x = x; x += SP; }
+    nodes.push(me); if (parent) links.push([parent, me]); return me.x;
+  }
+  const L = {name: TA.couple, sub: TA.sub, kids: TA.kids, couple: true}, R = {name: TB.couple, sub: TB.sub, kids: TB.kids, couple: true};
+  // Grandparents' brothers and sisters sit on the outer side of each couple, joined by a dashed line.
+  const sib = [];
+  const laySibs = (list, side) => (list || []).forEach(s => { sib.push([side, lay(s, 1.35, side)]); });
+  laySibs(TA.sibs, 'k'); if (TA.sibs) x += SP * 0.3;
+  lay(L, 1, 'k'); const midStart = x; const kidsMid = [T.me, ...(T.me.sibs || [])]; x += SP * 0.6; const jx = x; const sx0 = x + SP * 1.45; x += SP * 0.6 + (kidsMid.length - 1) * SP * 1.45; lay(R, 1, 'n');
+  if (TB.sibs) x += SP * 0.3; laySibs(TB.sibs, 'n');
+  const W = x + 20, top = 40;
+  const y = d => { const i = Math.floor(d), f = d - i; return GROUND - (LV[i] + (f ? (LV[i + 1] - LV[i]) * f : 0)); };
+  const mainA = nodes.find(n => n.side === 'k' && n.main), mainB = nodes.find(n => n.side === 'n' && n.main);
+  const meY = y(3) - 6;
+  const roots = [['k', TA.roots, nodes.find(n => n.n.couple && n.side === 'k').x], ['n', TB.roots, nodes.find(n => n.n.couple && n.side === 'n').x]];
+  const H = GROUND + 30 + Math.max(...roots.map(r => r[1].length)) * 62 + 20;
+  const svg = $('ftree'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.width = W + 'px'; svg.style.height = H + 'px';
+  const col = s => s === 'k' ? 'var(--red)' : s === 'n' ? 'var(--pine)' : '#fff';
+  const curve = (x1, y1, x2, y2) => `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`;
+  let h = '';
+  // ground and grass
+  h += `<rect x="0" y="${GROUND}" width="${W}" height="${H - GROUND}" fill="#1a070c"/><line x1="0" y1="${GROUND}" x2="${W}" y2="${GROUND}" stroke="#6b3a2a" stroke-width="2"/>`;
+  h += `<text class="tl" x="12" y="${GROUND + 20}">Roots: the parish records</text>`;
+  // roots
+  for (const [sd, list, rx] of roots) {
+    let px = rx, py = GROUND;
+    list.forEach((r, i) => { const ny = GROUND + 46 + i * 62, nx = rx + (sd === 'k' ? -1 : 1) * (i % 2 ? 18 : -10);
+      h += `<path d="${curve(px, py, nx, ny - 14)}" fill="none" stroke="#8a5a3c" stroke-width="${Math.max(2, 6 - i)}" stroke-dasharray="${i ? '5 5' : ''}" opacity=".9"/>`;
+      h += `<g transform="translate(${nx},${ny})"><rect x="-74" y="-14" width="148" height="34" rx="9" fill="#2d0f16" stroke="${col(sd)}" stroke-dasharray="4 3" stroke-opacity=".7"/>
+        <text class="rn1" y="0">${esc(r.name)}</text><text class="rn2" y="13">${esc(r.sub)}</text></g>`;
+      px = nx; py = ny + 20; });
+  }
+  // leafy crowns behind each side
+  for (const sd of ['k', 'n']) { const xs = nodes.filter(n => n.side === sd).map(n => n.x); const cx = (Math.min(...xs) + Math.max(...xs)) / 2, rx = (Math.max(...xs) - Math.min(...xs)) / 2 + 80;
+    h += `<ellipse cx="${cx}" cy="${y(2) - 20}" rx="${rx}" ry="${(LV[3] - LV[1]) / 2 + 40}" fill="${col(sd)}" opacity=".08"/>`; }
+  // trunks
+  for (const n of nodes.filter(n => n.depth === 1 && n.n.couple)) h += `<path d="M${n.x - 14},${GROUND} C${n.x - 6},${GROUND - 50} ${n.x - 6},${y(1) + 30} ${n.x},${y(1)} C${n.x + 6},${y(1) + 30} ${n.x + 6},${GROUND - 50} ${n.x + 14},${GROUND} Z" fill="#8a5a3c"/>`;
+  // branches
+  for (const [p, c] of links) h += `<path d="${curve(p.x, y(p.depth), c.x, y(c.depth))}" fill="none" stroke="#8a5a3c" stroke-width="${c.depth === 2 ? 8 : 4}" stroke-linecap="round" ${c.unsure ? 'stroke-dasharray="7 6" opacity=".7"' : ''}/>`;
+  // the two main children meet at the centre
+  for (const cx of [jx, ...(T.me.sibs || []).map((s, i) => sx0 + i * SP * 1.45)]) h += `<path d="${curve(mainA.x, y(2), cx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/><path d="${curve(mainB.x, y(2), cx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/>`;
+  // leaves
+  const leaf = (nx, ny, name, sub, color, unsure, big) => `<g transform="translate(${nx},${ny})"><circle r="${big ? 30 : 22}" fill="${unsure ? '#22090f' : color}" stroke="${color}" stroke-width="3" ${unsure ? 'stroke-dasharray="5 4"' : ''}/>
+    <text class="ln" y="${(big ? 30 : 22) + 16}">${esc(name)}</text><text class="ls" y="${(big ? 30 : 22) + 30}">${esc(sub)}</text></g>`;
+  for (const sd of ['k', 'n']) { const c = nodes.find(n => n.n.couple && n.side === sd), xs = sib.filter(s => s[0] === sd).map(s => s[1]).sort((p, q) => Math.abs(p - c.x) - Math.abs(q - c.x));
+    if (!xs.length) continue; const far = xs[xs.length - 1], near = xs[0], dir = Math.sign(near - c.x), y1 = y(1), y2 = y(1.35);
+    h += `<path d="M${c.x + dir * 30},${y1} C${(c.x + near) / 2},${y1} ${(c.x + near) / 2},${y2} ${near - dir * 22},${y2} L${far},${y2}" fill="none" stroke="${col(sd)}" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>`; }
+  for (const n of nodes) h += leaf(n.x, y(n.depth), n.n.name, n.n.sub, col(n.side), n.unsure, n.n.couple);
+  h += leaf(jx, meY - 30, T.me.name, T.me.sub, '#fff', false, true);
+  (T.me.sibs || []).forEach((s, i) => { h += leaf(sx0 + i * SP * 1.45, meY - 22, s.name, s.sub, '#fff', false, false); });
+  h += `<text class="side k" x="${nodes.find(n => n.n.couple && n.side === 'k').x}" y="${top}">${esc(S[SK[0]].polish)}</text><text class="side n" x="${nodes.find(n => n.n.couple && n.side === 'n').x}" y="${top}">${esc(S[SK[1]].polish)}</text>`;
+  svg.innerHTML = h;
+  const wrap = $('treewrap'); requestAnimationFrame(() => { wrap.scrollLeft = jx - wrap.clientWidth / 2; });
+}
+
+/* ---- routing ---- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)), base = h.split('/')[0];
+  const arch = window.ARCH && ARCH.views.includes(base);
+  const view = S[h] ? 'side' : h === 'tree' ? 'tree' : arch ? 'arch' : 'home';
+  $('v-home').hidden = view !== 'home'; $('v-side').hidden = view !== 'side'; $('v-tree').hidden = view !== 'tree'; $('v-arch').hidden = view !== 'arch';
+  if (view === 'side') renderSide(h); else if (view === 'tree') renderTree(); else if (arch) ARCH.render(base, h.slice(base.length + 1));
+  if (window.ARCH && ARCH.quiet) ARCH.quiet = false; else scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+window.ARCH_ROUTE = route;
+if (window.ARCH) route(); else addEventListener('arch-ready', route, {once: true});
+}
+</script>
+<script>/*LEAFLET_JS*/</script>
+<script>/*ARCH_JS*/</script>
+</body>
+</html>

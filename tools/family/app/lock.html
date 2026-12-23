@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Family page</title>
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#22090f;color:#f6ece6;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.card{width:min(340px,88vw);text-align:center;padding:28px 22px;background:#3a1620;border-radius:20px}
+h1{font:700 26px/1.2 Georgia,serif;margin:0 0 6px}
+p{margin:0 0 18px;color:#d9c3bb;font-size:15px}
+input[type=password]{box-sizing:border-box;width:100%;font-size:28px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;border:2px solid #6b3a44;background:#22090f;color:#fff}
+input[type=password]:focus{outline:none;border-color:#ff5a6a}
+label{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;font-size:14px;color:#d9c3bb}
+button{width:100%;font-family:inherit;font-weight:600;font-size:17px;padding:13px;border:0;border-radius:12px;background:#ff5a6a;color:#22090f}
+button:disabled{opacity:.6}
+.err{color:#ff9aa4;min-height:20px;margin-top:10px;font-size:14px}
+</style></head>
+<body>
+<form class="card" id="f" autocomplete="off">
+  <h1>Our family</h1>
+  <p>Enter the family code to open the page.</p>
+  <input id="c" type="password" inputmode="numeric" autocomplete="off" aria-label="Family code" required>
+  <label><input type="checkbox" id="r"> Remember this device</label>
+  <button id="b" type="submit">Open</button>
+  <div class="err" id="e" role="alert"></div>
+</form>
+<script>
+(() => {
+  const SALT = "/*SALT*/", IV = "/*IV*/", ITER = 600000, CT = "/*CT*/", KEYNAME = "familyPageKey";
+  const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+  async function read(key) {
+    const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: u8(IV)}, key, u8(CT));
+    return new TextDecoder().decode(pt);
+  }
+  function show(html, key) { window.__FK = key; document.open(); document.write(html); document.close(); }
+  async function derive(code) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({name: "PBKDF2", salt: u8(SALT), iterations: ITER, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, true, ["decrypt"]);
+  }
+  const saved = (() => { try { return localStorage.getItem(KEYNAME); } catch (e) { return null; } })();
+  if (saved) crypto.subtle.importKey("raw", u8(saved), "AES-GCM", true, ["decrypt"]).then(k => read(k).then(h => show(h, k))).catch(() => { try { localStorage.removeItem(KEYNAME); } catch (e) {} });
+  document.getElementById("f").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const b = document.getElementById("b"), e = document.getElementById("e");
+    b.disabled = true; b.textContent = "Opening…"; e.textContent = "";
+    try {
+      const key = await derive(document.getElementById("c").value.trim());
+      const html = await read(key);
+      if (document.getElementById("r").checked) { try { localStorage.setItem(KEYNAME, b64(await crypto.subtle.exportKey("raw", key))); } catch (x) {} }
+      show(html, key);
+    } catch (x) { e.textContent = "That code didn’t work. Try again."; b.disabled = false; b.textContent = "Open"; }
+  });
+})();
+</script>
+</body></html>
