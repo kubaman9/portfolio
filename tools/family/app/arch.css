@@ -166,3 +166,23 @@ mark.ill{background:#5a273266;color:#d8b9bf;padding:0 3px;border-radius:3px}
 .chk{font-size:14px}.chk li{margin-bottom:6px}
 
 .leaflet-tile.sat,.sat .leaflet-tile{filter:brightness(.62) saturate(.8)}
+/* ---- easier reading: bigger text, bigger buttons, plain help ---- */
+:root{--soft:#ecd3d8}
+body{font-size:18px;line-height:1.65}
+button,.btn{font-size:17px;min-height:48px}
+.bar a{min-height:46px;font-size:17px;padding:0 16px}.bar .srch{min-height:46px;font-size:16px}
+.sub{font-size:15px}.lede{font-size:18px}
+.tabs button{font-size:17px;min-height:48px}.facts li,.ev,.sc p,.reclist{font-size:17px}.sc h3{font-size:22px}
+.card .cap b{font-size:16px}.card .cap small{font-size:14px}.reclist th{font-size:14px}.pc{font-size:15px}
+.pill{min-height:46px;font-size:16px}.rail{font-size:16px}
+.paper p,.paper li{font-size:19px;line-height:1.7}
+.howto{background:#fff6e6;color:#2b1d17;border-radius:14px;padding:12px 20px;margin:14px 0 18px;max-width:46em;border:2px solid #e8c98f}
+.howto summary{font:700 20px Fraunces,serif;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.howto ol{margin:6px 0 4px;padding-left:24px}.howto li{margin:6px 0;font-size:18px;line-height:1.55}
+.howto .kk{background:#ffc9cf;padding:0 6px;border-radius:4px}.howto .kn{background:#cdebdc;padding:0 6px;border-radius:4px}
+.start{background:var(--card);border-radius:14px;padding:12px 16px;color:var(--ink)!important;font-size:18px;max-width:40em!important}
+.toc{display:flex;flex-direction:column;gap:8px;margin:0 0 20px;max-width:46em}.toc b{font:700 20px Fraunces,serif;margin-bottom:2px}.toc .btn{justify-content:flex-start;border-radius:12px;height:auto;padding:10px 16px;text-align:left}
+.totop{position:fixed;right:18px;bottom:18px;z-index:900;background:var(--snow);color:var(--bg);border-color:var(--snow);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fhint{display:block;position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:64px;max-width:560px;font-size:16px;line-height:1.45;text-align:center;padding:10px 18px;white-space:normal}
+.phint{display:block;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:500;max-width:520px;font-size:16px;text-align:center;padding:10px 16px;white-space:normal}
+@media (max-width:760px){.fhint{top:150px;bottom:auto;left:10px;right:10px;transform:none;max-width:none;font-size:15px;padding:8px 12px}.phint{left:10px;right:10px;transform:none;font-size:14px}}

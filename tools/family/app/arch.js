@@ -233,6 +233,12 @@ function ringYears(g) { // median birth year of each half of a ring, for the era
   for (let k = 0; k < N; k++) { const id = AHN[N + k], y = id && yearOf(ev(id, 'birth', 'baptism')); if (y) out[k < N / 2 ? 0 : 1].push(y); }
   return out.map(a => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : null);
 }
+
+/* plain-language help box shown at the top of each page */
+function howto(title, steps) {
+  return `<details class="howto noprint" open><summary>${esc(title)}</summary><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+}
+function topBtn() { return `<button class="totop noprint" data-totop aria-label="Back to the top">↑ Back to top</button>`; }
 function renderFan(arg) {
   if (arg) fanHL = arg;
   const maxG = Math.max(3, ...Object.values(AH).map(genOf)) + 1;
@@ -240,6 +246,7 @@ function renderFan(arg) {
   const anc = Object.values(AH).filter(n => n > 1).length, oldest = Math.min(...A.people.filter(p => AH[p.id] > 1).map(p => yearOf(ev(p.id, 'birth', 'baptism')) || 9999));
   main(`<div class="paperfan" id="fanbox"><svg id="fan" role="img" aria-label="Family tree: half-circle fan chart of ancestors"></svg>
     <div class="fpill ftitle"><b>Family tree</b><span>${anc} ancestors found${oldest < 9999 ? ` · back to ${oldest}` : ''}</span></div>
+    <div class="fpill fhint">You are in the middle. Parents are the next ring out, then grandparents. <b>Tap any name</b> to read their story. To make it bigger or smaller, pinch with two fingers or use <b>+</b> and <b>−</b>. Drag to move it around.</div>
     <div class="fpill fkey">${BR.map(([k, c]) => `<span><i style="background:${c}"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
     <div class="fctl"><label class="fpill"><span aria-hidden="true">≋</span><select id="gensel" aria-label="Generations">${Array.from({length: 8}, (_, i) => i + 3).map(g => `<option value="${g}"${g === fanGen ? ' selected' : ''}>${g - 1} generations</option>`).join('')}</select></label>
       <button class="fpill${fanLeads ? ' on' : ''}" data-leads>${fanLeads ? 'Leads shown' : 'Leads hidden'}</button>
@@ -326,6 +333,7 @@ function renderRecords() {
   const list = A.sources.slice().sort((a, b) => (a.year || 0) - (b.year || 0)).filter(s => recFilter === 'all' || (recFilter === 'scan' ? srcImg(s) : !srcImg(s)) || (recFilter === s.kind));
   const nScan = A.sources.filter(srcImg).length;
   main(`<div class="wrap arch-head"><h1>Records</h1><p>Every document behind the tree: ${A.sources.length} sources, ${nScan} with the original page saved. An index entry, its transcription and its scan count as one source. Open one for the summary, the people in it and a transcription.</p>
+   ${howto('How to use this page', ['Each card is one old document: a baptism, wedding, death or obituary.', '<b>Tap a card</b> to open it. You will see what it says in English, who is in it, and a picture of the original page if we have one.', 'Use <b>With scan</b> to show only records with a picture of the original page.', 'At the very bottom, <b>Leads</b> lists the guesses we have not proven yet.'])}
    <div class="recbar"><div class="pillrow">${[['all', 'All'], ['scan', 'With scan'], ['index', 'Index only']].map(([k, t]) => `<button class="pill${recFilter === k ? ' on' : ''}" data-rf="${k}">${t}</button>`).join('')}</div>
    <div class="pillrow"><button class="pill${recMode === 'gallery' ? ' on' : ''}" data-rm="gallery">Gallery</button><button class="pill${recMode === 'list' ? ' on' : ''}" data-rm="list">Index list</button></div></div>
    ${recMode === 'gallery' ? `<div class="gal">${list.map(s => `<button class="card c-${(s.people || []).map(branch)[0] || 'me'}" data-src="${esc(s.id)}" data-list>
@@ -355,10 +363,11 @@ function renderTimeline() {
   const byY = new Map(); for (const it of items) { const k = tlMode === 'stories' ? it.y : Math.floor(it.y / 10) * 10; (byY.get(k) || byY.set(k, []).get(k)).push(it); }
   const verb = {birth: 'Born', baptism: 'Baptized', marriage: 'Married', death: 'Died', burial: 'Buried', residence: 'Living in', emigration: 'Emigrated', other: ''};
   main(`<div class="wrap arch-head"><h1>Timeline</h1><p>The family’s story in time order, from the oldest record to the move to America.</p>
+    ${howto('How to read the timeline', ['<b>Scroll down</b> to go forward in time. The year is on the left of each card.', 'Each card is one chapter of the family story. Cards with a <span class="kk">red edge</span> are Dad’s side (Kiełczewski); cards with a <span class="kn">green edge</span> are Mom’s side (Nagórzański and Bratko).', '<b>Tap a person’s name</b> under a card to read all about them.', 'If a card has a small picture, <b>tap it</b> to see the original church record.', 'Press <b>All events</b> to see every birth, wedding and death instead, ten years at a time. Press <b>Stories</b> to come back.'])}
     <div class="pillrow" style="margin-top:10px"><button class="pill${tlMode === 'stories' ? ' on' : ''}" data-tl="stories">Stories</button><button class="pill${tlMode === 'events' ? ' on' : ''}" data-tl="events">All events</button></div>
     <div class="tl">${[...byY].map(([y, its]) => `<div class="ty"><b>${tlMode === 'stories' ? y : y + 's'}</b><div class="tc">${its.map(it => tlMode === 'stories'
       ? `<div class="sc c-${it.side}"><div><div class="sub">${esc(it.label)}</div><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><div class="chipl">${it.ppl.map(pchip).join('')}</div></div>${it.src ? `<div class="tn2" data-src="${esc(it.src.id)}" data-img="${esc(srcImg(it.src))}" data-thumb title="${esc(it.src.title)}"></div>` : ''}</div>`
-      : `<div class="ev c-${branch(it.id)}"><span class="dot"></span><span><b>${esc(it.e.dateText || it.y)}</b> · ${esc(verb[it.e.type] ?? cap(it.e.type))} ${pchip(it.id)} ${esc(it.e.place && PLACES[it.e.place] ? 'in ' + PLACES[it.e.place].name : '')} ${grade(it.e.grade)} ${(it.e.src || []).slice(0, 1).map(s => SRC[s] ? `<button class="pill" data-src="${esc(s)}">source</button>` : '').join('')}</span></div>`).join('')}</div></div>`).join('')}</div></div>`);
+      : `<div class="ev c-${branch(it.id)}"><span class="dot"></span><span><b>${esc(it.e.dateText || it.y)}</b> · ${esc(verb[it.e.type] ?? cap(it.e.type))} ${pchip(it.id)} ${esc(it.e.place && PLACES[it.e.place] ? 'in ' + PLACES[it.e.place].name : '')} ${grade(it.e.grade)} ${(it.e.src || []).slice(0, 1).map(s => SRC[s] ? `<button class="pill" data-src="${esc(s)}">source</button>` : '').join('')}</span></div>`).join('')}</div></div>`).join('')}</div>${topBtn()}</div>`);
 }
 
 /* ---------- places ---------- */
@@ -370,7 +379,7 @@ function placeEvents() {
   return out;
 }
 function renderPlaces(arg) {
-  main(`<div class="plw"><div id="pmap"></div><div class="pfilter noprint"><div class="sub">Show records from</div><b id="pyl"></b>
+  main(`<div class="plw"><div id="pmap"></div><div class="fpill phint noprint"><b>Tap a numbered circle</b> to see who lived there. Use <b>+</b> and <b>−</b> in the corner to zoom. The sliders choose which years to show.</div><div class="pfilter noprint"><div class="sub">Show records from</div><b id="pyl"></b>
     <input type="range" id="py0" min="1600" max="2026" value="${pYear[0]}" aria-label="From year"><input type="range" id="py1" min="1600" max="2026" value="${pYear[1]}" aria-label="To year"></div><div class="ppanel" id="ppanel" hidden></div></div>`);
   pmap = L.map('pmap', {zoomControl: false, attributionControl: true, worldCopyJump: true}).setView([51.5, 12], 4);
   L.control.zoom({position: 'bottomright'}).addTo(pmap);
@@ -426,11 +435,13 @@ function renderStory() {
       if (typeof p === 'string') return `<p>${para(p)}</p>`;
       const sr = SRC[p.src]; return sr && srcImg(sr) ? `<figure data-src="${esc(sr.id)}"><img alt="${esc(sr.title)}" data-img="${esc(srcImg(sr))}"><figcaption>${esc(p.caption || sr.title)}${sr.ref ? ` · ${esc(sr.ref)}` : ''}</figcaption></figure>` : '';
     }).join('')}</section>`).join('');
-  main(`<div class="wrap arch-head noprint" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h1>The story</h1><p>The family history as one long read, with the records inline and every claim footnoted.</p></div><button class="btn" data-print>Download as PDF</button></div>
+  main(`<div class="wrap arch-head noprint" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h1>The story</h1><p>The family history as one long read, with the records inline and every claim footnoted.</p></div><button class="btn" data-print>Print or save as PDF</button></div>
+    <div class="wrap noprint">${howto('How to read the story', ['This is the whole family history written like a short book. <b>Scroll down</b> to read it from start to finish.', 'Or <b>tap a chapter below</b> to jump straight to it.', 'Small raised numbers are footnotes. Tap one to see which record it comes from.', '<b>Print or save as PDF</b> (top right) makes a copy you can print or keep.'])}
+    <div class="toc"><b>Chapters</b>${secs.map((s, i) => `<a class="btn" href="#story/${esc(s.id)}">${i + 1}. ${esc(s.title)}</a>`).join('')}</div></div>
     <div class="book"><nav class="rail" id="rail">${secs.map(s => `<a href="#story/${esc(s.id)}" data-sec="${esc(s.id)}">${esc(s.title)}</a>`).join('')}</nav>
     <article class="paper"><h1>${esc(S.title || 'Our family')}</h1>${S.dek ? `<p class="dek">${esc(S.dek)}</p>` : ''}${body || '<p>The long-form story is written after each research round.</p>'}
     ${fn.length ? `<ol class="fn">${fn.map((id, i) => { const s = SRC[id]; return `<li id="fn-${i + 1}">${esc(s.title)}. ${esc([s.archive, s.ref].filter(Boolean).join(', '))}. ${s.imageStatus === 'read' ? 'Original scan read.' : s.imageStatus === 'no-scan-online' ? 'No scan online; index only.' : 'Index only.'}${s.index_url ? ` <a href="${esc(s.index_url)}" target="_blank" rel="noopener noreferrer">Index</a>` : ''}${s.image_url ? ` · <a href="${esc(s.image_url)}" target="_blank" rel="noopener noreferrer">Scan</a>` : ''}</li>`; }).join('')}</ol>` : ''}
-    <p class="fn">Compiled ${esc(A.built)}. Living family members appear by name only.</p></article></div>`);
+    <p class="fn">Compiled ${esc(A.built)}. Living family members appear by name only.</p></article></div>${topBtn()}`);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('#rail a').forEach(a => a.classList.toggle('on', 'st-' + a.dataset.sec === e.target.id)); }), {rootMargin: '-30% 0px -60% 0px'});
   document.querySelectorAll('.paper section').forEach(s => io.observe(s));
 }
@@ -469,10 +480,11 @@ window.ARCH = {views: Object.keys(views), render(v, arg) {
 
 document.addEventListener('change', e => { if (e.target.id === 'gensel') { fanGen = +e.target.value; fanZ = null; renderFan(); } });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-person],[data-src],[data-close],[data-showtree],[data-pptab],[data-vclose],[data-vstep],[data-vtab],[data-vz],[data-gen],[data-leads],[data-fz],[data-ffs],[data-rf],[data-rm],[data-tl],[data-pclose],[data-print],[data-search],[data-sres]');
+  const t = e.target.closest('[data-person],[data-src],[data-close],[data-showtree],[data-pptab],[data-vclose],[data-vstep],[data-vtab],[data-vz],[data-gen],[data-leads],[data-fz],[data-ffs],[data-rf],[data-rm],[data-tl],[data-pclose],[data-print],[data-search],[data-sres],[data-totop]');
   if (!t) { if ($('pp').classList.contains('open') && !e.target.closest('#pp') && !e.target.closest('#viewer') && !e.target.closest('.sl')) closePerson(); if (e.target.id === 'sbox') $('sbox').hidden = true; return; }
   const d = t.dataset;
   if (t.closest('#fanbox,#vimg') && Date.now() - (t.closest('#fanbox,#vimg')._movedAt || 0) < 300) return;
+  if ('totop' in d) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
   if (d.person) openPerson(d.person);
   else if (d.src) openSource(d.src, d.list !== undefined ? window._recList : undefined);
   else if ('close' in d) closePerson();
