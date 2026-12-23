@@ -354,7 +354,7 @@ function renderTree() {
 
 /* ---- the drawn tree ---- */
 function drawTree() {
-  const T = F.tree, SP = 116, LV = [0, 120, 250, 370], GROUND = 500, svgNS = 'http://www.w3.org/2000/svg';
+  const T = F.tree, SP = 116, LV = [0, 120, 250, 370, 455], GROUND = 540, svgNS = 'http://www.w3.org/2000/svg';
   // lay out leaves left to right; Kiełczewski side reversed so Adam sits next to the middle
   let x = 60; const nodes = [], links = [];
   function lay(n, depth, side, parent) {
