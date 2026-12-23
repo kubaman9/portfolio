@@ -258,7 +258,7 @@ function drawFan() {
     const r1 = rad(g - 1), r2 = rad(g), N = 2 ** g, fade = Math.max(.45, 1 - (g - 1) * .07);
     for (let k = 0; k < N; k++) {
       const n = N + k, a1 = Math.PI - k / N * Math.PI, a2 = Math.PI - (k + 1) / N * Math.PI, id = AHN[n];
-      const isLead = id && weak(linkGrade(AHN[n >> 1]));
+      const isLead = id && (weak(linkGrade(AHN[n >> 1])) || !!(P[AHN[n >> 1]]?.parents?.viaLead));
       const show = id && (fanLeads || !isLead);
       const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);
       const d = `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`;
