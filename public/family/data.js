@@ -209,7 +209,7 @@ window.FAMILY = {
       { name: "Franciszek", sub: "Grandpa’s brother" },
       { name: "Grandma’s sibling", sub: "moved to London · to confirm", unsure: true, kids: [ { name: "Cousins", sub: "London" } ] }
     ], roots: [ { name: "Jan or Władysław?", sub: "born 1915 or 1919 · guess" }, { name: "Paweł Nagórzański", sub: "born 1889, Bucze" }, { name: "Stanisław + Agnieszka", sub: "1880s, Bucze" }, { name: "Siedliszowice", sub: "Nagórzańskis since 1669" } ] },
-    me: { name: "Jakub", sub: "Mount Prospect · Indiana University" },
+    me: { name: "Jakub", sub: "Mount Prospect · Indiana University", sibs: [ { name: "Sofia", sub: "sister" } ] },
     // Branches read from the parish books; anything from public online trees is labeled as a guess.
     branches: [
       { title: "Siedliszowice, 1797 to 1860", root: { name: "Błażej Nagurzański", sub: "married Agata Rusinowska, 1797, then Marianna Noga, 1810", kids: [

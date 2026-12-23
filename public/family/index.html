@@ -368,7 +368,7 @@ function drawTree() {
   const sib = [];
   const laySibs = (list, side) => (list || []).forEach(s => { sib.push([side, lay(s, 1.35, side)]); });
   laySibs(T.kielczewski.sibs, 'k'); if (T.kielczewski.sibs) x += SP * 0.3;
-  lay(L, 1, 'k'); const midStart = x; x += SP * 0.6; const jx = x; x += SP * 0.6; lay(R, 1, 'n');
+  lay(L, 1, 'k'); const midStart = x; const kidsMid = [T.me, ...(T.me.sibs || [])]; x += SP * 0.6; const jx = x; const sx0 = x + SP * 1.45; x += SP * 0.6 + (kidsMid.length - 1) * SP * 1.45; lay(R, 1, 'n');
   if (T.nagorzanski.sibs) x += SP * 0.3; laySibs(T.nagorzanski.sibs, 'n');
   const W = x + 20, top = 40;
   const y = d => { const i = Math.floor(d), f = d - i; return GROUND - (LV[i] + (f ? (LV[i + 1] - LV[i]) * f : 0)); };
@@ -400,7 +400,7 @@ function drawTree() {
   // branches
   for (const [p, c] of links) h += `<path d="${curve(p.x, y(p.depth), c.x, y(c.depth))}" fill="none" stroke="#8a5a3c" stroke-width="${c.depth === 2 ? 8 : 4}" stroke-linecap="round" ${c.unsure ? 'stroke-dasharray="7 6" opacity=".7"' : ''}/>`;
   // Adam and Agnes meet at Jakub
-  h += `<path d="${curve(adam.x, y(2), jx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/><path d="${curve(agnes.x, y(2), jx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/>`;
+  for (const cx of [jx, ...(T.me.sibs || []).map((s, i) => sx0 + i * SP * 1.45)]) h += `<path d="${curve(adam.x, y(2), cx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/><path d="${curve(agnes.x, y(2), cx, meY)}" fill="none" stroke="#c99a6a" stroke-width="5" stroke-linecap="round"/>`;
   // leaves
   const leaf = (nx, ny, name, sub, color, unsure, big) => `<g transform="translate(${nx},${ny})"><circle r="${big ? 30 : 22}" fill="${unsure ? '#22090f' : color}" stroke="${color}" stroke-width="3" ${unsure ? 'stroke-dasharray="5 4"' : ''}/>
     <text class="ln" y="${(big ? 30 : 22) + 16}">${esc(name)}</text><text class="ls" y="${(big ? 30 : 22) + 30}">${esc(sub)}</text></g>`;
@@ -409,6 +409,7 @@ function drawTree() {
     h += `<path d="M${c.x + dir * 30},${y1} C${(c.x + near) / 2},${y1} ${(c.x + near) / 2},${y2} ${near - dir * 22},${y2} L${far},${y2}" fill="none" stroke="${col(sd)}" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>`; }
   for (const n of nodes) h += leaf(n.x, y(n.depth), n.n.name, n.n.sub, col(n.side), n.unsure, n.n.couple);
   h += leaf(jx, meY - 30, T.me.name, T.me.sub, '#fff', false, true);
+  (T.me.sibs || []).forEach((s, i) => { h += leaf(sx0 + i * SP * 1.45, meY - 22, s.name, s.sub, '#fff', false, false); });
   h += `<text class="side k" x="${nodes.find(n => n.n.couple && n.side === 'k').x}" y="${top}">Kiełczewski</text><text class="side n" x="${nodes.find(n => n.n.couple && n.side === 'n').x}" y="${top}">Nagórzański</text>`;
   svg.innerHTML = h;
   const wrap = $('treewrap'); requestAnimationFrame(() => { wrap.scrollLeft = jx - wrap.clientWidth / 2; });
