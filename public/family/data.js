@@ -169,10 +169,12 @@ window.FAMILY = {
       cousins: [
         { name: "Grandpa Marian’s brothers", where: "Chicago area and Poland",
           text: "Józef settled in the Chicago area with his wife Maria. Their children Raphael, Maggie and Alexandra are Mom’s first cousins, and their five grandchildren are Jakub’s second cousins. Two more brothers, Janusz and Franciszek, and their families are in Poland.", src: "Family notice in a Chicago-area paper; it names Marian and Mary as Józef’s brother and sister-in-law" },
+        { name: "Aunt Joanna and Aunt Beatrice", where: "Mom’s sisters",
+          text: "Grandpa Marian and Grandma Mary’s other daughters.", src: "Jakub" },
         { name: "Maciek, Mikołaj and Mateusz", where: "Chicago",
-          text: "Cousins on Mom’s side. Which of Mom’s brothers or sisters is their parent is still to fill in.", src: "Jakub" },
+          text: "Cousins on Mom’s side. Which aunt is their mom is still to fill in.", src: "Jakub" },
         { name: "Cousins in London", where: "London",
-          text: "Family of Grandma Mary’s sister or brother who moved to London. Names are still to fill in.", src: "Jakub" }
+          text: "Paula, Jagoda and Kamila, the family of Grandma Mary’s sister or brother who moved to London.", src: "Jakub" }
       ],
       sources: [
         ["Odporyszów church, pilgrimage site, and Jan Wnęk’s flights from its tower, 1866 to 1869", "https://en.wikipedia.org/wiki/Odporysz%C3%B3w"],
@@ -202,12 +204,14 @@ window.FAMILY = {
     ], roots: [ { name: "Grzegorz + Stanisława?", sub: "Strzelce Wielkie, 1942 · guess" }, { name: "Kiełczewskis of Tarnów", sub: "Aleksander + Marianna, 1802" }, { name: "Kiełczewskis near Kiełczew", sub: "1688 to 1818" } ] },
     nagorzanski: { couple: "Marian + Mary", sub: "Grandpa and Grandma", kids: [
       { name: "Agnes", sub: "Mom", main: true },
-      { name: "Aunt/uncle?", sub: "name to add", unsure: true, kids: [ { name: "Maciek", sub: "cousin · Chicago" }, { name: "Mikołaj", sub: "cousin · Chicago" }, { name: "Mateusz", sub: "cousin · Chicago" } ] }
+      { name: "Joanna", sub: "Aunt" },
+      { name: "Beatrice", sub: "Aunt" },
+      { name: "Joanna or Beatrice?", sub: "which aunt: to confirm", unsure: true, kids: [ { name: "Maciek", sub: "cousin · Chicago" }, { name: "Mikołaj", sub: "cousin · Chicago" }, { name: "Mateusz", sub: "cousin · Chicago" } ] }
     ], sibs: [
       { name: "Józef + Maria", sub: "Grandpa’s brother", kids: [ { name: "Raphael", sub: "Mom’s cousin" }, { name: "Maggie", sub: "Mom’s cousin" }, { name: "Alexandra", sub: "Mom’s cousin" } ] },
       { name: "Janusz", sub: "Grandpa’s brother" },
       { name: "Franciszek", sub: "Grandpa’s brother" },
-      { name: "Grandma’s sibling", sub: "moved to London · to confirm", unsure: true, kids: [ { name: "Cousins", sub: "London" } ] }
+      { name: "Grandma’s sibling", sub: "moved to London · to confirm", unsure: true, kids: [ { name: "Paula", sub: "cousin · London" }, { name: "Jagoda", sub: "cousin · London" }, { name: "Kamila", sub: "cousin · London" } ] }
     ], roots: [ { name: "Jan or Władysław?", sub: "born 1915 or 1919 · guess" }, { name: "Paweł Nagórzański", sub: "born 1889, Bucze" }, { name: "Stanisław + Agnieszka", sub: "1880s, Bucze" }, { name: "Siedliszowice", sub: "Nagórzańskis since 1669" } ] },
     me: { name: "Jakub", sub: "Mount Prospect · Indiana University", sibs: [ { name: "Sofia", sub: "sister" } ] },
     // Branches read from the parish books; anything from public online trees is labeled as a guess.
