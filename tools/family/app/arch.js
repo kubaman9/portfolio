@@ -211,7 +211,7 @@ function panZoom(el, get, set) {
   el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(), z = get(), f = Math.exp(-e.deltaY * .0015), mx = e.clientX - r.left, my = e.clientY - r.top;
     set({k: z.k * f, x: mx - (mx - z.x) * f, y: my - (my - z.y) * f}); }, {passive: false});
   let start = null;
-  el.addEventListener('pointerdown', e => { if (e.target.closest('button,.pillrow,.fan-key')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); start = [e.clientX, e.clientY]; last = null; });
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button,select,.pillrow,.fan-key,.fpill')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); start = [e.clientX, e.clientY]; last = null; });
   el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return;
     if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5 && !el.hasPointerCapture(e.pointerId)) { el.setPointerCapture(e.pointerId); el._moved = 1; }
     if (!el._moved && pts.size < 2) return;
@@ -223,69 +223,92 @@ function panZoom(el, get, set) {
   const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) { if (el._moved) el._movedAt = Date.now(); el._moved = 0; start = null; } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
 
-/* ---------- fan chart ---------- */
-let fanGen = 6, fanLeads = true, fanZ = null, fanHL = null;
-const R0 = 74, RW = [0, 86, 86, 82, 112, 128, 128, 120, 110, 100, 100];
+/* ---------- family tree: a paper fan chart, history first ---------- */
+let fanGen = null, fanLeads = true, fanZ = null, fanHL = null, fanFitK = 1;
+const R0 = 92, RW = [0, 92, 92, 86, 112, 124, 124, 114, 104, 100, 100];
 const rad = g => { let r = R0; for (let i = 1; i <= g; i++) r += RW[i] || 100; return r; };
+const BR = [['k', '#d9ccb9'], ['ks', '#cfe0c5'], ['n', '#c4d4e0'], ['nb', '#e1c3c5']];
+function ringYears(g) { // median birth year of each half of a ring, for the era labels
+  const N = 2 ** g, out = [[], []];
+  for (let k = 0; k < N; k++) { const id = AHN[N + k], y = id && yearOf(ev(id, 'birth', 'baptism')); if (y) out[k < N / 2 ? 0 : 1].push(y); }
+  return out.map(a => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : null);
+}
 function renderFan(arg) {
   if (arg) fanHL = arg;
   const maxG = Math.max(3, ...Object.values(AH).map(genOf)) + 1;
-  main(`<div class="wrap arch-head"><h1>Fan chart</h1><p>You at the centre, each ring a generation further back: Dad’s side on the left, Mom’s on the right. Empty slots are ancestors not found yet. Hatched slots are leads, where the link isn’t proven.</p></div>
-  <div class="fanbox" id="fanbox"><svg id="fan" role="img" aria-label="Half-circle fan chart of ancestors"></svg>
-    <div class="fan-tl"><div class="pillrow"><small>Generations</small>${Array.from({length: Math.min(10, Math.max(maxG, 5)) - 2}, (_, i) => i + 3).map(g => `<button class="pill${g === fanGen ? ' on' : ''}" data-gen="${g}">${g}</button>`).join('')}</div>
-      <div class="pillrow"><button class="pill${fanLeads ? ' on' : ''}" data-leads>Leads ${fanLeads ? 'on' : 'off'}</button></div></div>
-    <div class="zoomp"><button data-fz="+" aria-label="Zoom in">+</button><button data-fz="-" aria-label="Zoom out">−</button><button data-fz="0" aria-label="Fit">⤢</button><button data-ffs aria-label="Full screen">⛶</button></div>
-  </div>
-    <div class="fan-key wrap">${[['red', 'k'], ['sand', 'ks'], ['pine', 'n'], ['blue', 'nb']].map(([c, k]) => `<span><i style="--c:var(--${c})"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
-  `);
+  if (!fanGen) fanGen = Math.min(9, maxG + 1);
+  const anc = Object.values(AH).filter(n => n > 1).length, oldest = Math.min(...A.people.filter(p => AH[p.id] > 1).map(p => yearOf(ev(p.id, 'birth', 'baptism')) || 9999));
+  main(`<div class="paperfan" id="fanbox"><svg id="fan" role="img" aria-label="Family tree: half-circle fan chart of ancestors"></svg>
+    <div class="fpill ftitle"><b>Family tree</b><span>${anc} ancestors found${oldest < 9999 ? ` · back to ${oldest}` : ''}</span><a href="#family">Living family</a></div>
+    <div class="fpill fkey">${BR.map(([k, c]) => `<span><i style="background:${c}"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
+    <div class="fctl"><label class="fpill"><span aria-hidden="true">≋</span><select id="gensel" aria-label="Generations">${Array.from({length: 8}, (_, i) => i + 3).map(g => `<option value="${g}"${g === fanGen ? ' selected' : ''}>${g - 1} generations</option>`).join('')}</select></label>
+      <button class="fpill${fanLeads ? ' on' : ''}" data-leads>${fanLeads ? 'Leads shown' : 'Leads hidden'}</button>
+      <span class="fpill fzoom"><button data-fz="-" aria-label="Zoom out">−</button><b id="zpct" data-fz="0" title="Fit">100%</b><button data-fz="+" aria-label="Zoom in">+</button></span>
+      <button class="fpill fsq" data-ffs aria-label="Full screen">⛶</button></div>
+    <div class="ftip" id="ftip" hidden></div></div>`);
   drawFan();
 }
 function drawFan() {
-  const svg = $('fan'); if (!svg) return; const G = fanGen, Rmax = rad(G - 1);
+  const svg = $('fan'); if (!svg) return; const G = fanGen;
   const pt = (r, a) => [r * Math.cos(a), -r * Math.sin(a)];
-  let h = `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#2d0f16"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff38" stroke-width="3"/></pattern></defs><g id="fang">`;
+  const col = Object.fromEntries(BR);
+  let h = `<defs>${BR.map(([k, c]) => `<pattern id="hatch-${k}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f6f2ea"/><line x1="0" y1="0" x2="0" y2="7" stroke="${c}" stroke-width="3.5"/></pattern>`).join('')}</defs><g id="fang">`;
+  let paths = '';
   for (let g = 1; g < G; g++) {
-    const r1 = rad(g - 1), r2 = rad(g), N = 2 ** g;
+    const r1 = rad(g - 1), r2 = rad(g), N = 2 ** g, fade = Math.max(.45, 1 - (g - 1) * .07);
     for (let k = 0; k < N; k++) {
       const n = N + k, a1 = Math.PI - k / N * Math.PI, a2 = Math.PI - (k + 1) / N * Math.PI, id = AHN[n];
-      // a link is a lead if this person's link to their child (n>>1) is weak
       const isLead = id && weak(linkGrade(AHN[n >> 1]));
       const show = id && (fanLeads || !isLead);
       const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);
       const d = `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`;
       const c = show ? branch(id) : (n & 1 ? (genOf(n) >= 2 && ((n >> (genOf(n) - 2)) & 3) === 3 ? 'nb' : 'n') : 'k');
+      const cc = col[c] || col.k;
       const am = (a1 + a2) / 2, rm = (r1 + r2) / 2, [tx, ty] = pt(rm, am), arcLen = (a1 - a2) * rm, depth = r2 - r1;
       let txt = '';
       if (show) {
         const nm1 = P[id].given || '', nm2 = P[id].surname || '', dt = lifeDates(id) === 'Living' ? '' : lifeDates(id);
-        if (g <= 3) { // text across the slot, upright
-          const fs = Math.min(15, arcLen / Math.max(nm1.length, nm2.length, 6) * 1.5), rot = -(am * 180 / Math.PI - 90);
-          txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text class="nm" y="${-fs * .7}" font-size="${fs}">${esc(nm1)}</text><text class="nm" y="${fs * .5}" font-size="${fs * .9}">${esc(nm2)}</text>${dt ? `<text class="dt" y="${fs * 1.6}" font-size="${fs * .75}">${esc(dt)}</text>` : ''}</g>`;
-        } else { // radial text
+        if (g <= 3) { // names follow the ring, like a printed fan chart
+          const fs = Math.min(g === 1 ? 30 : 24, arcLen / Math.max(nm1.length, 4) * 1.55), pid = 'ap' + n, pid2 = 'aq' + n;
+          const arc = (r, id2) => { const [p1x, p1y] = pt(r, a1 - .02), [p2x, p2y] = pt(r, a2 + .02); return `<path class="tp" id="${id2}" d="M${p1x},${p1y} A${r},${r} 0 0 1 ${p2x},${p2y}" fill="none"/>`; };
+          const sub = [nm2, dt].filter(Boolean).join(' · ');
+          txt = `${arc(rm + fs * .15, pid)}${arc(rm - fs * .75, pid2)}<text class="nm" font-size="${fs}"><textPath href="#${pid}" startOffset="50%">${esc(nm1)}</textPath></text>${sub ? `<text class="dt" font-size="${Math.max(9, fs * .42)}"><textPath href="#${pid2}" startOffset="50%">${esc(sub)}</textPath></text>` : ''}`;
+        } else { // radial text further out
           let rot = -am * 180 / Math.PI; if (am > Math.PI / 2) rot += 180;
-          const fs = Math.max(6, Math.min(13, arcLen / 2.6)), ln = Math.max(nm1.length + nm2.length, 8), fs2 = Math.min(fs, depth / ln * 1.9);
-          txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text class="nm" y="${dt ? -fs2 * .55 : 0}" font-size="${fs2}">${esc(nm1 + ' ' + nm2)}</text>${dt ? `<text class="dt" y="${fs2 * .75}" font-size="${fs2 * .8}">${esc(dt)}</text>` : ''}</g>`;
+          const fs = Math.max(5, Math.min(15, arcLen / 2.3)), ln = Math.max(nm1.length + nm2.length + 1, 8), fs2 = Math.min(fs, depth / ln * 1.85);
+          txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text class="nm" y="${dt ? -fs2 * .5 : 0}" font-size="${fs2}">${esc(nm1 + ' ' + nm2)}</text>${dt ? `<text class="dt" y="${fs2 * .8}" font-size="${fs2 * .78}">${esc(dt)}</text>` : ''}</g>`;
         }
-      } else if (g <= 5 && arcLen > 30) {
-        const lbl = (n & 1 ? 'Mother' : 'Father') + (id && isLead ? ' (lead hidden)' : '');
-        let rot = g <= 3 ? -(am * 180 / Math.PI - 90) : -am * 180 / Math.PI + (am > Math.PI / 2 ? 180 : 0);
-        txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text font-size="${g <= 3 ? 12 : 10}" opacity=".7">${lbl}?</text></g>`;
       }
-      h += `<g class="sl c-${c}${show ? (isLead ? ' lead' : '') : ' empty'}${show && id === fanHL ? ' hl' : ''}" ${show ? `data-person="${esc(id)}"` : ''}><path d="${d}"${show ? ' style="fill:var(--c)"' : ''}/>${txt}<title>${esc(show ? name(id) + ' · ' + rel(id) + (isLead ? ' · lead: ' + linkGrade(AHN[n >> 1]) : '') : 'Not found yet')}</title></g>`;
+      let lk = null;
+      if (!show && g < G) { const ch = AHN[n >> 1]; lk = ch && A.leads.find(l => (l.people || []).includes(ch) && l.grade !== 'Disproven' && !(id && l.people.includes(id))); }
+      if (lk && arcLen > 26) { let rot = g <= 3 ? -(am * 180 / Math.PI - 90) : -am * 180 / Math.PI + (am > Math.PI / 2 ? 180 : 0); txt = `<g transform="translate(${tx},${ty}) rotate(${rot})"><text class="lkt" font-size="${g <= 3 ? 14 : 11}">${n & 1 ? 'Mother' : 'Father'}? · lead</text></g>`; }
+      const tip = lk ? `Not found yet · lead: ${lk.claim}` : show ? `${name(id)} · ${rel(id)}${lifeDates(id) && lifeDates(id) !== 'Living' ? ' · ' + lifeDates(id) : ''}${isLead ? ' · lead (' + linkGrade(AHN[n >> 1]) + ')' : ''}` : `${n & 1 ? 'Mother' : 'Father'} not found yet`;
+      paths += `<g class="sl${show ? (isLead ? ' lead' : '') : ' empty'}${lk ? ' lk' : ''}${show && id === fanHL ? ' hl' : ''}" data-tip="${esc(tip)}" ${show ? `data-person="${esc(id)}"` : ''}><path d="${d}" style="fill:${show ? (isLead ? `url(#hatch-${c})` : cc) : '#efeae0'};fill-opacity:${show ? fade : 1}"/>${txt}</g>`;
     }
   }
-  h += `<g class="sl c-me" data-person="${esc(A.root)}"><path d="M${-R0},0 A${R0},${R0} 0 0 1 ${R0},0 Z" style="fill:#fff"/><text class="nm" y="-26" font-size="17">${esc(P[A.root].given)}</text><text y="-8" font-size="11">${esc(P[A.root].surname)}</text></g>`;
-  for (let g = 1; g < G; g++) { const [x, y] = pt(rad(g) - 6, Math.PI); h += `<text class="gl" x="${x + 2}" y="14" text-anchor="start" font-size="11">${genLabel(g)}</text>`; }
+  h += paths;
+  // era labels along the baseline: when each ring was being born, Dad's side left, Mom's side right
+  for (let g = 1; g < G; g++) {
+    const [yl, yr] = ringYears(g), xm = (rad(g - 1) + rad(g)) / 2;
+    const lab = y => y ? (g <= 2 ? `b. ${y}` : `c. ${y}`) : '';
+    if (yl) h += `<text class="era" x="${-xm}" y="18">${lab(yl)}</text>`;
+    if (yr) h += `<text class="era" x="${xm}" y="18">${lab(yr)}</text>`;
+    h += `<text class="gl" x="${-xm}" y="34">${genLabel(g)}</text><text class="gl" x="${xm}" y="34">${genLabel(g)}</text>`;
+  }
+  const me = P[A.root];
+  h += `<g class="sl me" data-person="${esc(A.root)}" data-tip="${esc(name(A.root))} · you"><path d="M${-R0},0 A${R0},${R0} 0 0 1 ${R0},0 Z"/><circle cx="0" cy="-48" r="21" class="ini"/><text class="initx" y="-47" font-size="15">${esc(initials(A.root))}</text><text class="nm" y="-15" font-size="15">${esc(me.given + ' ' + (me.surname || ''))}</text><text class="dt" y="2" font-size="10">You</text></g>`;
   svg.innerHTML = h + '</g>';
-  const box = $('fanbox');
+  const box = $('fanbox'), tipEl = $('ftip');
+  box.onpointermove = e => { const s = e.target.closest('[data-tip]'); if (!s || e.buttons) { tipEl.hidden = true; return; } const r = box.getBoundingClientRect(); tipEl.textContent = s.dataset.tip; tipEl.hidden = false; tipEl.style.left = (e.clientX - r.left) + 'px'; tipEl.style.top = (e.clientY - r.top - 14) + 'px'; };
+  box.onpointerleave = () => tipEl.hidden = true;
   if (!fanZ) fanFit(); else applyFan();
   panZoom(box, () => fanZ, z => { fanZ = z; applyFan(); });
   if (fanHL && !fanZ.hlDone) { fanZ.hlDone = 1; focusFan(fanHL); }
 }
 const genLabel = g => ['', 'Parents', 'Grandparents', 'Great', '2nd great', '3rd great', '4th great', '5th great', '6th great', '7th great'][g] || `${g - 2}th great`;
-function fanFit() { const b = $('fanbox'), R = rad(fanGen - 1) + 10, W = b.clientWidth, H = b.clientHeight, k = Math.min(W / (2 * R), (H - 60) / (R + 30));
-  fanZ = {k, x: W / 2, y: H - 34}; applyFan(); }
-function applyFan() { const g = $('fang'); if (g) g.setAttribute('transform', `translate(${fanZ.x},${fanZ.y}) scale(${fanZ.k})`); }
+function fanFit() { const b = $('fanbox'), R = rad(fanGen - 1) + 8, W = b.clientWidth, H = b.clientHeight, k = Math.min(W / (2 * R), (H - 150) / R);
+  fanFitK = k; fanZ = {k, x: W / 2, y: Math.min(H - 108, (H + R * k) / 2 + 30)}; applyFan(); }
+function applyFan() { const g = $('fang'); if (g) g.setAttribute('transform', `translate(${fanZ.x},${fanZ.y}) scale(${fanZ.k})`); const z = $('zpct'); if (z) z.textContent = Math.round(fanZ.k / fanFitK * 100) + '%'; }
 function zoomFan(f) { const b = $('fanbox'), cx = b.clientWidth / 2, cy = b.clientHeight / 2, from = {...fanZ}, to = {k: fanZ.k * f, x: cx - (cx - fanZ.x) * f, y: cy - (cy - fanZ.y) * f}; tween(from, to); }
 function tween(from, to) { const t0 = performance.now(); const step = t => { const q = Math.min(1, (t - t0) / 350), e = 1 - (1 - q) ** 3;
   fanZ = {k: from.k * Math.pow(to.k / from.k, e), x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, hlDone: 1}; applyFan(); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
@@ -443,6 +466,7 @@ window.ARCH = {views: Object.keys(views), render(v, arg) {
   views[v](arg);
 }};
 
+document.addEventListener('change', e => { if (e.target.id === 'gensel') { fanGen = +e.target.value; fanZ = null; renderFan(); } });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-person],[data-src],[data-close],[data-showtree],[data-pptab],[data-vclose],[data-vstep],[data-vtab],[data-vz],[data-gen],[data-leads],[data-fz],[data-ffs],[data-rf],[data-rm],[data-tl],[data-pclose],[data-print],[data-search],[data-sres]');
   if (!t) { if ($('pp').classList.contains('open') && !e.target.closest('#pp') && !e.target.closest('#viewer') && !e.target.closest('.sl')) closePerson(); if (e.target.id === 'sbox') $('sbox').hidden = true; return; }
@@ -457,7 +481,6 @@ document.addEventListener('click', e => {
   else if (d.vstep) { vIdx = (vIdx + +d.vstep + vList.length) % vList.length; drawViewer(); }
   else if (d.vtab) { vTab = d.vtab; drawViewer(); }
   else if (d.vz) d.vz === '0' ? fitPic() : zoomPic(d.vz === '+' ? 1.4 : 1 / 1.4);
-  else if (d.gen) { fanGen = +d.gen; fanZ = null; renderFan(); }
   else if ('leads' in d) { fanLeads = !fanLeads; const z = fanZ; renderFan(); fanZ = z; applyFan(); }
   else if (d.fz) d.fz === '0' ? (fanFit()) : zoomFan(d.fz === '+' ? 1.5 : 1 / 1.5);
   else if ('ffs' in d) { const b = $('fanbox'); document.fullscreenElement ? document.exitFullscreen() : b.requestFullscreen?.().then(() => setTimeout(fanFit, 150)); }

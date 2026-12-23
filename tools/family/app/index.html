@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#22090f;--card:#3a141d;--card2:#2d0f16;--ink:#fbeff1;--soft:#d8b9bf;--line:#5a2732;--red:#ff5a6a;--pine:#8fd4b4;--snow:#fff;--land:#4a1b25;--pl:#6e2433}
 *{box-sizing:border-box;min-width:0}
@@ -147,7 +147,7 @@ footer{padding:24px 0 44px;font-size:13px;color:var(--soft)}
     <p data-ui="homeLede"></p>
   </div>
   <div class="doors" id="doors"></div>
-  <div class="treelink"><a class="btn" href="#tree">See the whole family tree</a><a class="btn" href="#fan">Fan chart</a><a class="btn" href="#records">Records</a><a class="btn" href="#timeline">Timeline</a><a class="btn" href="#places">Places</a><a class="btn" href="#story">The story</a></div>
+  <div class="treelink"><a class="btn" href="#fan">The family tree</a><a class="btn" href="#family">Living family</a><a class="btn" href="#records">Records</a><a class="btn" href="#timeline">Timeline</a><a class="btn" href="#places">Places</a><a class="btn" href="#story">The story</a></div>
 </div>
 
 <div id="v-side" hidden>
@@ -188,7 +188,7 @@ footer{padding:24px 0 44px;font-size:13px;color:var(--soft)}
 
 <div id="v-tree" hidden>
   <nav class="bar" id="nav2"></nav>
-  <div class="wrap head"><h1>The family tree</h1>
+  <div class="wrap head"><h1>Living family</h1>
     <p class="lede" style="margin-top:8px" data-ui="treeLede"></p>
     <div class="legend"><span>known</span><span class="d">still to confirm</span></div>
   </div>
@@ -231,7 +231,7 @@ document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = (F.ui ||
 /* ---- home ---- */
 $('doors').innerHTML = Object.entries(S).map(([id, s]) => `<a class="door ${cls[id]}" href="#${id}">
   <i>${esc(s.guide.say)}</i><small>${esc(s.who)}</small><b>${esc(s.polish)}</b><span>${esc(s.blurb)}</span></a>`).join('');
-const navHtml = cur => [['home', 'Home'], ...SK.map(k => [k, S[k].polish]), ['tree', 'Family tree'], ['fan', 'Fan chart'], ['records', 'Records'], ['timeline', 'Timeline'], ['places', 'Places'], ['story', 'The story']]
+const navHtml = cur => [['home', 'Home'], ...SK.map(k => [k, S[k].polish]), ['fan', 'Family tree'], ['family', 'Living family'], ['records', 'Records'], ['timeline', 'Timeline'], ['places', 'Places'], ['story', 'The story']]
   .map(([h, t]) => `<a class="btn${h === cur ? ' on' : ''}" href="#${h === 'home' ? '' : h}">${t}</a>`).join('') + '<button class="btn srch" type="button" data-search>Search <kbd>⌘K</kbd></button>';
 window.navHtml = navHtml;
 
@@ -334,7 +334,7 @@ function renderSide(id) {
   $('s-srcs').innerHTML = s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
   $('s-recs').innerHTML = s.records.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${r.year}</b><span>${esc(r.text)}</span></a>`).join('');
   const other = SK.find(k => k !== id);
-  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#tree">See the family tree</a><a class="btn" href="#records">All the records</a><a class="btn" href="#fan">Fan chart</a>`;
+  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#fan">See the family tree</a><a class="btn" href="#records">All the records</a><a class="btn" href="#family">Living family</a>`;
   initMap(); view = null;
   io?.disconnect();
   let cur = -1;
@@ -345,7 +345,7 @@ function renderSide(id) {
 
 /* ---- tree page ---- */
 function renderTree() {
-  $('nav2').innerHTML = navHtml('tree');
+  $('nav2').innerHTML = navHtml('family');
   drawTree();
   const node = n => `<li><span class="nd"><b>${esc(n.name)}</b><small>${esc(n.sub || '')}</small></span>${n.kids ? `<ul>${n.kids.map(node).join('')}</ul>` : ''}</li>`;
   $('branches').innerHTML = F.tree.branches.map((b, i) => `<details ${i ? '' : 'open'}><summary>${esc(b.title)}</summary><ul class="otree">${node(b.root)}</ul></details>`).join('');
@@ -421,10 +421,10 @@ function drawTree() {
 /* ---- routing ---- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)), base = h.split('/')[0];
-  const arch = window.ARCH && ARCH.views.includes(base);
-  const view = S[h] ? 'side' : h === 'tree' ? 'tree' : arch ? 'arch' : 'home';
+  const arch = window.ARCH && ARCH.views.includes(base === 'tree' ? 'fan' : base);
+  const view = S[h] ? 'side' : h === 'family' ? 'tree' : arch ? 'arch' : 'home';
   $('v-home').hidden = view !== 'home'; $('v-side').hidden = view !== 'side'; $('v-tree').hidden = view !== 'tree'; $('v-arch').hidden = view !== 'arch';
-  if (view === 'side') renderSide(h); else if (view === 'tree') renderTree(); else if (arch) ARCH.render(base, h.slice(base.length + 1));
+  if (view === 'side') renderSide(h); else if (view === 'tree') renderTree(); else if (arch) ARCH.render(base === 'tree' ? 'fan' : base, h.slice(base.length + 1));
   if (window.ARCH && ARCH.quiet) ARCH.quiet = false; else scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
