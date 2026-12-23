@@ -239,7 +239,7 @@ function renderFan(arg) {
   if (!fanGen) fanGen = Math.min(9, maxG + 1);
   const anc = Object.values(AH).filter(n => n > 1).length, oldest = Math.min(...A.people.filter(p => AH[p.id] > 1).map(p => yearOf(ev(p.id, 'birth', 'baptism')) || 9999));
   main(`<div class="paperfan" id="fanbox"><svg id="fan" role="img" aria-label="Family tree: half-circle fan chart of ancestors"></svg>
-    <div class="fpill ftitle"><b>Family tree</b><span>${anc} ancestors found${oldest < 9999 ? ` · back to ${oldest}` : ''}</span><a href="#family">Living family</a></div>
+    <div class="fpill ftitle"><b>Family tree</b><span>${anc} ancestors found${oldest < 9999 ? ` · back to ${oldest}` : ''}</span></div>
     <div class="fpill fkey">${BR.map(([k, c]) => `<span><i style="background:${c}"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
     <div class="fctl"><label class="fpill"><span aria-hidden="true">≋</span><select id="gensel" aria-label="Generations">${Array.from({length: 8}, (_, i) => i + 3).map(g => `<option value="${g}"${g === fanGen ? ' selected' : ''}>${g - 1} generations</option>`).join('')}</select></label>
       <button class="fpill${fanLeads ? ' on' : ''}" data-leads>${fanLeads ? 'Leads shown' : 'Leads hidden'}</button>

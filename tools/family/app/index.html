@@ -147,7 +147,7 @@ footer{padding:24px 0 44px;font-size:13px;color:var(--soft)}
     <p data-ui="homeLede"></p>
   </div>
   <div class="doors" id="doors"></div>
-  <div class="treelink"><a class="btn" href="#fan">The family tree</a><a class="btn" href="#family">Living family</a><a class="btn" href="#records">Records</a><a class="btn" href="#timeline">Timeline</a><a class="btn" href="#places">Places</a><a class="btn" href="#story">The story</a></div>
+  <div class="treelink"><a class="btn" href="#fan">The family tree</a><a class="btn" href="#records">Records</a><a class="btn" href="#timeline">Timeline</a><a class="btn" href="#places">Places</a><a class="btn" href="#story">The story</a></div>
 </div>
 
 <div id="v-side" hidden>
@@ -231,7 +231,7 @@ document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = (F.ui ||
 /* ---- home ---- */
 $('doors').innerHTML = Object.entries(S).map(([id, s]) => `<a class="door ${cls[id]}" href="#${id}">
   <i>${esc(s.guide.say)}</i><small>${esc(s.who)}</small><b>${esc(s.polish)}</b><span>${esc(s.blurb)}</span></a>`).join('');
-const navHtml = cur => [['home', 'Home'], ...SK.map(k => [k, S[k].polish]), ['fan', 'Family tree'], ['family', 'Living family'], ['records', 'Records'], ['timeline', 'Timeline'], ['places', 'Places'], ['story', 'The story']]
+const navHtml = cur => [['home', 'Home'], ...SK.map(k => [k, S[k].polish]), ['fan', 'Family tree'], ['records', 'Records'], ['timeline', 'Timeline'], ['places', 'Places'], ['story', 'The story']]
   .map(([h, t]) => `<a class="btn${h === cur ? ' on' : ''}" href="#${h === 'home' ? '' : h}">${t}</a>`).join('') + '<button class="btn srch" type="button" data-search>Search <kbd>⌘K</kbd></button>';
 window.navHtml = navHtml;
 
@@ -334,7 +334,7 @@ function renderSide(id) {
   $('s-srcs').innerHTML = s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
   $('s-recs').innerHTML = s.records.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${r.year}</b><span>${esc(r.text)}</span></a>`).join('');
   const other = SK.find(k => k !== id);
-  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#fan">See the family tree</a><a class="btn" href="#records">All the records</a><a class="btn" href="#family">Living family</a>`;
+  $('s-next').innerHTML = `<a class="btn" href="#${other}">Go to the ${esc(S[other].polish)} side</a><a class="btn" href="#fan">See the family tree</a><a class="btn" href="#records">All the records</a>`;
   initMap(); view = null;
   io?.disconnect();
   let cur = -1;
@@ -421,10 +421,10 @@ function drawTree() {
 /* ---- routing ---- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)), base = h.split('/')[0];
-  const arch = window.ARCH && ARCH.views.includes(base === 'tree' ? 'fan' : base);
-  const view = S[h] ? 'side' : h === 'family' ? 'tree' : arch ? 'arch' : 'home';
+  const arch = window.ARCH && ARCH.views.includes((base === 'tree' || base === 'family') ? 'fan' : base);
+  const view = S[h] ? 'side' : arch ? 'arch' : 'home';
   $('v-home').hidden = view !== 'home'; $('v-side').hidden = view !== 'side'; $('v-tree').hidden = view !== 'tree'; $('v-arch').hidden = view !== 'arch';
-  if (view === 'side') renderSide(h); else if (view === 'tree') renderTree(); else if (arch) ARCH.render(base === 'tree' ? 'fan' : base, h.slice(base.length + 1));
+  if (view === 'side') renderSide(h); else if (view === 'tree') renderTree(); else if (arch) ARCH.render((base === 'tree' || base === 'family') ? 'fan' : base, h.slice(base.length + 1));
   if (window.ARCH && ARCH.quiet) ARCH.quiet = false; else scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
