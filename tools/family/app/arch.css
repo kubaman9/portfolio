@@ -11,7 +11,7 @@
 .g-Proven{background:#8fd4b4;color:#10291e}.g-Probable{background:#cfe7a6;color:#22300d}.g-Possible{background:#f0d28a;color:#3a2a06}
 .g-Unresolved{background:#5a2732;color:#f6d6dc}.g-Disproven{background:#3a141d;color:#d8b9bf;text-decoration:line-through}
 .g-scan{background:#fff;color:var(--bg)}.g-index{background:transparent;color:var(--soft);border:1px solid var(--line)}
-.arch-head{padding:16px 0 4px}.arch-head h1{font-size:clamp(30px,6vw,44px)}.arch-head p{color:var(--soft);max-width:40em;margin-top:6px}
+.arch-head{padding-top:16px;padding-bottom:4px}.arch-head h1{font-size:clamp(30px,6vw,44px)}.arch-head p{color:var(--soft);max-width:40em;margin-top:6px}
 /* fan */
 .fanbox{position:relative;height:calc(100svh - 250px);min-height:420px;margin-top:6px;background:radial-gradient(ellipse at 50% 100%,#3a141d 0,var(--bg) 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;touch-action:none}
 .fanbox:fullscreen{height:100vh}
@@ -29,11 +29,11 @@
 .fan-tl{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .fan-tl .pillrow{background:#22090fcc;padding:6px;border-radius:20px;border:1px solid var(--line)}
 .fan-tl small{color:var(--soft);font-size:12px;padding:0 6px}
-.fan-key{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft);background:#22090fcc;padding:6px 10px;border-radius:14px;border:1px solid var(--line);max-width:calc(100% - 140px)}
+.fan-key{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--soft);padding:10px 18px 24px}
 .fan-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
 .fan-key i.h{background:repeating-linear-gradient(45deg,#fff5 0 2px,transparent 2px 5px);border:1px dashed #fff8}
 .fan-key i.e{background:#2d0f16;border:1px dashed #5a2732}
-.zoomp{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:#22090fcc;padding:5px;border-radius:20px;border:1px solid var(--line);z-index:2}
+.zoomp{position:absolute;right:12px;top:12px;display:flex;gap:4px;background:#22090fcc;padding:5px;border-radius:20px;border:1px solid var(--line);z-index:2}
 .zoomp button{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:17px;font-size:18px;background:var(--card2)}
 /* records */
 .recbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0 16px}

@@ -234,9 +234,10 @@ function renderFan(arg) {
   <div class="fanbox" id="fanbox"><svg id="fan" role="img" aria-label="Half-circle fan chart of ancestors"></svg>
     <div class="fan-tl"><div class="pillrow"><small>Generations</small>${Array.from({length: Math.min(10, Math.max(maxG, 5)) - 2}, (_, i) => i + 3).map(g => `<button class="pill${g === fanGen ? ' on' : ''}" data-gen="${g}">${g}</button>`).join('')}</div>
       <div class="pillrow"><button class="pill${fanLeads ? ' on' : ''}" data-leads>Leads ${fanLeads ? 'on' : 'off'}</button></div></div>
-    <div class="fan-key">${[['red', 'k'], ['sand', 'ks'], ['pine', 'n'], ['blue', 'nb']].map(([c, k]) => `<span><i style="--c:var(--${c})"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
     <div class="zoomp"><button data-fz="+" aria-label="Zoom in">+</button><button data-fz="-" aria-label="Zoom out">−</button><button data-fz="0" aria-label="Fit">⤢</button><button data-ffs aria-label="Full screen">⛶</button></div>
-  </div>`);
+  </div>
+    <div class="fan-key wrap">${[['red', 'k'], ['sand', 'ks'], ['pine', 'n'], ['blue', 'nb']].map(([c, k]) => `<span><i style="--c:var(--${c})"></i>${esc((UI.branches || {})[k] || k)}</span>`).join('')}<span><i class="h"></i>lead</span><span><i class="e"></i>not found yet</span></div>
+  `);
   drawFan();
 }
 function drawFan() {
