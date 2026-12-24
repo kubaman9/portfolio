@@ -44,6 +44,7 @@ const rootUp = upChain(A.root);
 const relCache = {};
 function rel(id) {
   if (id in relCache) return relCache[id];
+  relCache[id] = 'Not yet linked'; // guards spouse-to-spouse recursion
   const p = P[id]; let r = '';
   if (id === A.root) r = 'You';
   else if (AH[id]) {
@@ -363,7 +364,7 @@ function renderTimeline() {
   const byY = new Map(); for (const it of items) { const k = tlMode === 'stories' ? it.y : Math.floor(it.y / 10) * 10; (byY.get(k) || byY.set(k, []).get(k)).push(it); }
   const verb = {birth: 'Born', baptism: 'Baptized', marriage: 'Married', death: 'Died', burial: 'Buried', residence: 'Living in', emigration: 'Emigrated', other: ''};
   main(`<div class="wrap arch-head"><h1>Timeline</h1><p>The family’s story in time order, from the oldest record to the move to America.</p>
-    ${howto('How to read the timeline', ['<b>Scroll down</b> to go forward in time. The year is on the left of each card.', 'Each card is one chapter of the family story. Cards with a <span class="kk">red edge</span> are Dad’s side (Kiełczewski); cards with a <span class="kn">green edge</span> are Mom’s side (Nagórzański and Bratko).', '<b>Tap a person’s name</b> under a card to read all about them.', 'If a card has a small picture, <b>tap it</b> to see the original church record.', 'Press <b>All events</b> to see every birth, wedding and death instead, ten years at a time. Press <b>Stories</b> to come back.'])}
+    ${howto('How to read the timeline', ['<b>Scroll down</b> to go forward in time. The year is on the left of each card.', 'Each card is one chapter of the family story. Cards with a <span class="kk">red edge</span> are Dad’s side; cards with a <span class="kn">green edge</span> are Mom’s side.', '<b>Tap a person’s name</b> under a card to read all about them.', 'If a card has a small picture, <b>tap it</b> to see the original church record.', 'Press <b>All events</b> to see every birth, wedding and death instead, ten years at a time. Press <b>Stories</b> to come back.'])}
     <div class="pillrow" style="margin-top:10px"><button class="pill${tlMode === 'stories' ? ' on' : ''}" data-tl="stories">Stories</button><button class="pill${tlMode === 'events' ? ' on' : ''}" data-tl="events">All events</button></div>
     <div class="tl">${[...byY].map(([y, its]) => `<div class="ty"><b>${tlMode === 'stories' ? y : y + 's'}</b><div class="tc">${its.map(it => tlMode === 'stories'
       ? `<div class="sc c-${it.side}"><div><div class="sub">${esc(it.label)}</div><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><div class="chipl">${it.ppl.map(pchip).join('')}</div></div>${it.src ? `<div class="tn2" data-src="${esc(it.src.id)}" data-img="${esc(srcImg(it.src))}" data-thumb title="${esc(it.src.title)}"></div>` : ''}</div>`
